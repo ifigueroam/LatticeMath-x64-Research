@@ -1,0 +1,56 @@
+
+Una retícula (lattice) \cite{birkhoff1940lattice} es una estructura algebraica que se puede definir en el contexto del álgebra lineal. Es un conjunto discreto de puntos en el espacio euclidiano que tiene una estructura regular \cite{davey2002introduction}. Formalmente, una retícula \( \mathcal{L} \) en el espacio euclidiano \( \mathbb{R}^n \) es un conjunto de puntos de la forma:
+\[
+\mathcal{L} = \left\{ \sum_{i=1}^{n} a_i \mathbf{b}_i \mid a_i \in \mathbb{Z} \right\}
+\]
+donde \( \{\mathbf{b}_1, \mathbf{b}_2, \ldots, \mathbf{b}_n\} \) son vectores linealmente independientes en \( \mathbb{R}^n \). Los vectores \( \mathbf{b}_i \) se llaman \textit{vectores base} de la retícula, y el conjunto \( \{\mathbf{b}_1, \mathbf{b}_2, \ldots, \mathbf{b}_n\} \) se llama \textit{base} de la retícula \cite{gratzer2009lattice}.\\
+\newline
+Consideremos una retícula en el plano euclidiano \( \mathbb{R}^2 \) generada por los vectores base \( \mathbf{b}_1 = (1, 0) \) y \( \mathbf{b}_2 = (0, 1) \). La retícula \( \mathcal{L} \) generada por estos vectores es el conjunto de todos los puntos con coordenadas enteras:
+\[
+\mathcal{L} = \left\{ (a_1, a_2) \mid a_1, a_2 \in \mathbb{Z} \right\}
+\]
+Esta retícula corresponde a los puntos de una cuadrícula regular en el plano como se puede ver en la figura \ref{fig:cart}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{img/lattice_cart.png}
+    \caption{Retícula de plano cartessiano.}
+    \label{fig:cart}
+\end{figure}
+\begin{center}
+    Fuente: https://mathleaks.com/study/kb/concept/lattice\_point
+\end{center}
+
+\subsubsection{Dominio Fundamental de una Retícula}
+
+Dado una retícula \( \mathcal{L} \subset \mathbb{R}^n \), generado por un conjunto de vectores linealmente independientes \( \mathbf{v}_1, \mathbf{v}_2, \dots, \mathbf{v}_n \), es decir, 
+
+\[
+\mathcal{L} = \left\{ \sum_{i=1}^n z_i \mathbf{v}_i \mid z_i \in \mathbb{Z} \right\},
+\]
+\newline
+un dominio fundamental \cite{mendelson1990introduction} de \( \mathcal{L} \) es un subconjunto \( F \subset \mathbb{R}^n \) tal que cada punto en el espacio \( \mathbb{R}^n \) puede ser expresado de manera única como la suma de un punto en \( \mathcal{L} \) y un punto en \( F \). Matemáticamente, esto significa que:
+
+\[
+\mathbb{R}^n = \bigcup_{\mathbf{v} \in \mathcal{L}} (F + \mathbf{v}),
+\]
+\newline
+donde \( D \) es disjunto bajo traslaciones por los vectores de la retícula, es decir, si \( \mathbf{v}_1, \mathbf{v}_2 \in \mathcal{L} \) y \( \mathbf{v}_1 \neq \mathbf{v}_2 \), entonces 
+
+\[
+(F + \mathbf{v}_1) \cap (F + \mathbf{v}_2) = \emptyset.
+\]
+\newline
+En otras palabras, un dominio fundamental es una región del espacio tal que, al aplicar todas las traslaciones por vectores en \( \mathcal{L} \), se recubre todo el espacio \( \mathbb{R}^n \) sin solapamientos \cite{roman2008lattices}, como se puede ver en \( \mathbb{R}^2 \) en la figura \ref{fig:Ft}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{img/dominio fundamental.png}
+    \caption{Traslaciones de $F$ por vectores en \( \mathcal{L} \) cubre exactamente \( \mathbb{R}^2 \)}
+    \label{fig:Ft}
+\end{figure}
+\begin{center}
+    Fuente: Primaria.
+\end{center}
+
+

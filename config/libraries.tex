@@ -1,0 +1,76 @@
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{epsfig}
+\usepackage{float}
+\usepackage{pdfpages}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{array}
+\usepackage{eqparbox}
+%\usepackage{blkarray}
+\usepackage{blkarray}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\usepackage{mathtools}
+\usepackage{scrextend}
+\usepackage{lipsum}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage{rotating}
+\usepackage[spanish, english]{babel}
+\usepackage[bottom]{footmisc}
+\usepackage[includeheadfoot]{geometry}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage{multirow} % Required for multirows
+\usepackage{colortbl}
+\usepackage{textcomp}
+\usepackage{stackengine,graphicx}
+\usepackage{booktabs}% http://ctan.org/pkg/booktabs
+\usepackage{colortbl}
+\usepackage{comment}
+\usepackage{caption}
+\usepackage{fontspec}
+\usepackage{datetime}
+\usepackage{mathrsfs}
+\setmainfont{Arial}
+\usepackage{csquotes}
+%\usepackage{biblatex}
+%\usepackage[style=ieee]{biblatex}
+\usepackage[backend=biber,style=alphabetic,sorting=ynt]{biblatex}
+\addbibresource{bibliografia.bib}
+\captionsetup[table]{name=Tabla}
+\captionsetup[figure]{name=Figura}
+
+\geometry{
+    letterpaper,
+    left=2cm,
+    top=2cm,
+    right=2cm,
+       bottom=2cm
+}
+\usepackage{titlesec}
+
+\defbibfilter{articulos}{
+    type=article or type=inproceedings
+}
+\defbibfilter{libros}{
+    type=book or type=inbook
+}
+\defbibfilter{tesis}{
+    type=phdthesis or type=incollection or type=techreport
+}
+\defbibfilter{miscelaneos}{
+    type=misc or type=online
+}
+
+
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{myheadings}
+\fancypagestyle{plain}{ %
+
+  \fancyhf{} % remove everything
+  \renewcommand{\headrulewidth}{0pt} % remove lines as well
+  \renewcommand{\footrulewidth}{0pt}
+  \rhead{\fancyplain{}{\thepage}}
+}

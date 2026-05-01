@@ -1,0 +1,38 @@
+
+    
+Sea \( \mathcal{L} \subset \mathbb{R}^n \) un reticulado generada por un conjunto de vectores linealmente independientes \( \mathbf{b}_1, \mathbf{b}_2, \ldots, \mathbf{b}_n \) en \(\mathbb{R}^n\). Es decir,
+
+\[
+\mathcal{L} = \left\{ \sum_{i=1}^n z_i \mathbf{b}_i \mid z_i \in \mathbb{Z} \right\}
+\]
+\newline
+El problema del vector más corto (SVP) \cite{gratzer2011lattice} se define como encontrar el vector no nulo más corto en la retícula \(\mathcal{L}\). Formalmente, se busca un vector \(\mathbf{v} \in \mathcal{L} \setminus \{\mathbf{0}\}\) tal que su norma euclidiana \(\|\mathbf{v}\|\) sea mínima. Matemáticamente, el SVP se puede expresar como:
+
+\[
+\text{SVP}(\mathcal{L}) = \min_{\mathbf{v} \in \mathcal{L} \setminus \{\mathbf{0}\}} \|\mathbf{v}\|
+\]
+\newline
+donde \(\|\mathbf{v}\|\) denota la norma euclidiana de \(\mathbf{v}\), es decir,
+
+\[
+\|\mathbf{v}\| = \sqrt{v_1^2 + v_2^2 + \cdots + v_n^2}
+\]
+\newline
+El SVP es conocido por ser un problema NP-duro, lo que implica que no existe un algoritmo eficiente (en tiempo polinómico) para resolverlo en el caso general. En la práctica, se considera a menudo una versión aproximada del SVP, que también es NP-duro pero aún así es más rápida \cite{dinur2002approximating}, conocida como SVP \(\gamma\)-aproximado. En esta versión, se busca un vector \(\mathbf{v} \in \mathcal{L}\) tal que:
+
+\[
+\|\mathbf{v}\| \leq \gamma \cdot \|\mathbf{v}_{\text{min}}\|
+\]
+\newline
+donde \(\mathbf{v}_{\text{min}}\) es el vector más corto en \(\mathcal{L}\) y \(\gamma \geq 1\) es el factor de aproximación.\\
+\newline
+Consideremos un reticulado \(\mathcal{L}\) en \(\mathbb{R}^2\) generada por los vectores base \(\mathbf{b}_1 = (1, 2)\) y \(\mathbf{b}_2 = (3, 1)\). El reticulado \(\mathcal{L}\) está dado por:
+
+\[
+\mathcal{L} = \{ a_1 \mathbf{b}_1 + a_2 \mathbf{b}_2 \mid a_1, a_2 \in \mathbb{Z} \}
+\]
+\newline
+Para resolver el SVP, se deben examinar los vectores de la forma \(a_1 \mathbf{b}_1 + a_2 \mathbf{b}_2\) y encontrar el vector no nulo con la menor norma euclidiana. En este caso, el vector \((1, 2)\) es el vector más corto no nulo en la retícula, con una norma euclidiana de \(\sqrt{1^2 + 2^2} = \sqrt{5}\).\\
+\newline
+En criptografía, la dificultad NP del SVP se utiliza para garantizar la seguridad de varios esquemas criptográficos \cite{van2011lattice}. La complejidad de resolver el SVP, tanto en el caso clásico como en el cuántico, proporciona una base sólida para la resistencia de estos esquemas contra ataques adversarios.
+

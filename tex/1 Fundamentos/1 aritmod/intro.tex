@@ -1,0 +1,97 @@
+
+
+La aritmética modular es una rama fundamental de la teoría de números y desempeña un papel crucial en muchos algoritmos criptográficos. Este campo se centra en el estudio de congruencias y operaciones en clases de equivalencia de enteros \cite{stewart1995concepts}. A continuación, se presentan los conceptos básicos y las operaciones necesarias para entender la criptografía.\\
+\newline
+Primeramente debemos definir lo que es una congruencia. Dados dos enteros \(a\) y \(b\), y un entero positivo \(n\), decimos que \(a\) es congruente con \(b\) módulo \(n\) si \(a - b\) es un múltiplo de \(n\). Esto se denota como:
+\[
+a \equiv b \pmod{n}
+\]
+Lo que significa que existe un entero \(k\) tal que:
+\[
+a = b + kn
+\]
+
+\subsubsection{Operaciones Modulares}
+
+Las operaciones modulares más básicas incluyen la suma, la multiplicación y la exponenciación, que se realizan de la siguiente manera \cite{karloff2023modular}:
+
+\begin{itemize}
+    \item La suma de dos números \(a\) y \(b\) módulo \(n\) es el resto de la suma de \(a\) y \(b\) dividido por \(n\):
+    \[
+    (a + b) \mod n = r \quad \text{donde} \quad r \equiv (a + b) \pmod{n}
+    \]
+    \item De manera similar, la multiplicación de dos números \(a\) y \(b\) módulo \(n\) es el resto del producto de \(a\) y \(b\) dividido por \(n\):
+    \[
+    (a \cdot b) \mod n = r \quad \text{donde} \quad r \equiv (a \cdot b) \pmod{n}
+    \]
+    \item Finalmente, la exponenciación modular implica elevar un número \(a\) a la potencia \(b\) y tomar el resultado módulo \(n\):
+    \[
+    a^b \pmod{n}
+    \]
+    Esta operación es fundamental en muchos algoritmos criptográficos, como RSA.
+\end{itemize}
+
+\subsubsection{Inverso Multiplicativo Modular}
+
+Sea \( n \) un entero positivo. El inverso multiplicativo modular de un número \( a \) módulo \( n \) es un número \( a^{-1} \) tal que \cite{rosen2011elementary}:
+
+\[
+a \cdot a^{-1} \equiv 1 \pmod{n}
+\]
+\newline
+En otras palabras, \( a^{-1} \) es el número que, al multiplicarse por \( a \), da como resultado \( 1 \) (que es la identidad para la multiplicación) en el contexto de la aritmética modular con módulo \( n \).\\
+\newline
+Es importante notar que el inverso multiplicativo modular \( a^{-1} \) existe si y solo si \( a \) y \( n \) son coprimos, es decir, si el máximo común divisor (mcd) de \( a \) y \( n \) es 1:
+
+\[
+mcd(a, n) = 1
+\]
+\newline
+Para calcular el inverso multiplicativo modular de \( a \) módulo \( n \), se puede utilizar el algoritmo extendido de Euclides, que no solo encuentra el mcd de dos números, sino que también permite encontrar coeficientes \( x \) e \( y \) tales que:
+
+\[
+a \cdot x + n \cdot y = mcd(a, n)
+\]
+\newline
+Si \( mcd(a, n) = 1 \), entonces el coeficiente \( x \) es precisamente el inverso multiplicativo modular de \( a \) módulo \( n \):
+
+\[
+a^{-1} \equiv x \pmod{n}
+\]
+
+\subsubsection{Teorema de Euler}
+
+El teorema de Euler \cite{euler2012theoremata} es un resultado fundamental en teoría de números que generaliza el pequeño teorema de Fermat \cite{euler1741theorematum}. Este teorema establece una relación importante entre la función $\phi$ de Euler y la exponenciación modular.\\
+\newline
+Sea \( n \) un número entero positivo, y sea \( a \) un entero tal que \( mcd(a, n) = 1 \) (es decir, \( a \) y \( n \) son coprimos). Entonces, el teorema de Euler afirma que:
+
+\[
+a^{\phi(n)} \equiv 1 \pmod{n}
+\]
+\newline
+donde \( \phi(n) \) es la función $\phi$ de Euler \cite{long1972elementary}, que cuenta la cantidad de enteros positivos menores que \( n \) y coprimos con \( n \).\\
+\newline
+El teorema de Euler se puede demostrar utilizando conceptos de la teoría de grupos: las clases residuales módulo \( n \) que son coprimas con \( n \) forman un grupo bajo la multiplicación. El orden de este grupo es \(\varphi(n)\). El teorema de Lagrange establece que el orden de cualquier subgrupo de un grupo finito divide el orden del grupo entero, en este caso \(\varphi(n)\). Si \(a\) es un número cualquiera que es coprimo con \(n\), entonces \(a\) pertenece a una de estas clases residuales, y sus potencias \(a\), \(a^2\), \(\ldots\), \(a^k\) módulo \(n\) forman un subgrupo del grupo de clases residuales, con \(a^k \equiv 1 \pmod{n}\). El teorema de Lagrange dice que \(k\) debe dividir \(\varphi(n)\), es decir, existe un entero \(M\) tal que \(kM = \varphi(n)\). Esto implica entonces que:
+
+\[
+a^{\varphi(n)} = a^{kM} = (a^k)^M \equiv 1^M = 1 \pmod{n}
+\]
+\newline
+El teorema de Euler es la base del criptosistema RSA, que se utiliza ampliamente en las comunicaciones en Internet. En este criptosistema, el teorema de Euler se aplica cuando \(n\) es el producto de dos números primos grandes, y la seguridad del sistema se basa en la dificultad de factorizar dicho entero.
+
+
+\subsubsection{Teorema Chino del Resto}
+
+El Teorema Chino del Resto (CRT) permite resolver sistemas de congruencias lineales simultáneas con módulos que son coprimos entre sí. Si tenemos \cite{katz2007mathematics}:
+\[
+\begin{cases}
+x \equiv a_1 \pmod{n_1} \\
+x \equiv a_2 \pmod{n_2} \\
+\vdots \\
+x \equiv a_k \pmod{n_k}
+\end{cases}
+\]
+y \(mcd(n_i, n_j) = 1\) para \(i \neq j\), entonces existe un único \(x\) módulo \(N = n_1 n_2 \cdots n_k\) que satisface todas las congruencias simultáneamente.\\
+\newline
+La mayoría de las implementaciones de RSA utilizan el teorema del resto chino durante la firma de certificados HTTPS y durante el descifrado.
+

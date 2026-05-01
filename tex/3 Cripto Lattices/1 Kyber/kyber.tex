@@ -1,0 +1,57 @@
+
+
+CRYSTAL-Kyber es un mecanismo de encapsulación de claves (KEM) seguro según IND-CCA2 \cite{avanzi2019crystals}, cuya seguridad se basa en la dificultad de resolver el problema de aprendizaje con errores (LWE) sobre lattices de módulo. Kyber fue elegido para su estandarización en el concurso de criptografía postcuántica del NIST. La propuesta enumera tres conjuntos de parámetros diferentes que apuntan a diferentes niveles de seguridad \cite{avanzi2020crystals}. En concreto, Kyber-512 apunta a una seguridad aproximadamente equivalente a AES-128, Kyber-768 apunta a una seguridad aproximadamente equivalente a AES-192 y Kyber-1024 apunta a una seguridad aproximadamente equivalente a AES-256.\\
+\newline
+El diseño de Kyber tiene sus raíces en el esquema de cifrado basado en LWE propuesto por Regev \cite{10.1145/1568318.1568324}. También aplica una idea originalmente utilizada en el criptosistema NTRU para definir los problemas de Ring-LWE y Module-LWE, que emplean anillos de polinomios en lugar de enteros.\\
+\newline
+El procedimiento de generación de claves es el siguiente:
+
+\begin{enumerate}
+    \item Generación de parámetros:
+   Se generan aleatoriamente dos matrices públicas \(A \in \mathbb{Z}_q^{k \times k}\) y un vector de errores \(e_1, e_2 \in \mathbb{Z}_q^{k}\), donde \(q\) es un número primo grande y \(k\) es un parámetro de seguridad.
+   \item Clave privada:
+   Se genera un vector secreto \(s \in \mathbb{Z}_q^{k}\), el cual es seleccionado de manera uniforme al azar.
+   \item Clave pública:
+   La clave pública se calcula como:
+   \[
+   p = A \cdot s + e_1 \pmod{q}
+   \]
+   La clave pública es \(p\) y la clave privada es \(s\).
+\end{enumerate}
+
+\subsubsection{Cifrado de CRYSTALS-Kyber}
+
+A continuación se presenta el cifrado de CRYSTAL-Kyber:
+
+\begin{enumerate}
+    \item Entrada:
+   Se tiene un mensaje \(m\) que se desea cifrar.
+   \item Generación de errores:
+   Se generan aleatoriamente un vector de errores \(e_3 \in \mathbb{Z}_q^{k}\) y un error escalar \(e_4 \in \mathbb{Z}_q\).
+   \item Cálculo del ciphertext:
+   Se calcula el cifrado como un par de componentes:
+   \[
+   u = A \cdot r + e_3 \pmod{q}
+   \]
+   \[
+   v = p \cdot r + e_4 + m \cdot \left\lfloor \frac{q}{2} \right\rfloor \pmod{q}
+   \]
+   El ciphertext resultante es el par \((u, v)\).
+\end{enumerate}
+
+\subsubsection{Descifrado de CRYSTALS-Kyber}
+
+A continuación se presenta el descifrado de CRYSTAL-Kyber:
+
+\begin{enumerate}
+    \item Entrada:
+   Se recibe el ciphertext \((u, v)\) y se utiliza la clave privada \(s\) para descifrar el mensaje.
+   \item Cálculo del mensaje descifrado:
+   El mensaje descifrado se calcula como:
+   \[
+   m' = v - u \cdot s \pmod{q}
+   \]
+   Luego, se recupera el mensaje \(m\) aplicando una función de decodificación que determina si \(m' \approx 0\) o \(m' \approx \left\lfloor \frac{q}{2} \right\rfloor\).
+\end{enumerate}
+
+\newpage

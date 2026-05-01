@@ -1,0 +1,102 @@
+\documentclass[12pt]{article}
+%
+%
+\input{config/libraries}
+%
+%
+\newdateformat{monthyeardate}{%
+  \monthname[\THEMONTH], \THEYEAR}
+\addbibresource{bibliografia.bib}
+\begin{document}
+%
+
+%
+\input{config/config.tex}
+%
+%
+\begin{titlepage}
+%
+
+\begin{center}
+    \includegraphics[scale=0.55]{img/logologo.png}
+\end{center}
+
+
+\vspace{3cm}
+\begin{center}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%
+{\Large \bf Análisis y evaluación de algoritmos de multiplicación eficiente para polinomios grandes usando máximos \\ niveles de seguridad\\
+~~ \\
+~~ \\
+}
+%
+%%%%%%%%%%%%%%
+{Iván Esteban Figueroa Monsalve}
+%
+\end{center}
+
+
+\vspace{3,5cm}
+\hspace*{3.5cm} 
+\newline
+
+\hspace*{8,35cm} Profesor guía: Rodrigo Abarzúa Ortiz
+\newline
+\newline
+\hspace*{9cm} Tesis para optar al título de Analista en\\
+\hspace*{9cm} Computación Científica.\\
+\newline
+\newline
+\hspace*{6.5cm} Santiago - Chile\\
+\hspace*{7,6cm} 2025
+\newline
+
+\end{titlepage}
+
+\newpage
+\section*{Resumen}
+Actualmente el estándar NIST aceptó 2 criptosistemas (referente a nuestro interés) basados en lattices, \textbf{Crystals-Kyber} y \textbf{Crystals-Delithium}. Estos dos criptosistemas se basan en un problema computacional complejo (dificil) conocido como \textbf{LWE} \emph{(learning with error)} donde la operación fundamental de estos algoritmos es la multiplicación rápida de polinomios, que en el estándar \textbf{NIST} \emph{(The National Institute of Standards and Technology)} publicado en 2025, por temas de eficiencia computacional, se definieron tres primos con niveles de seguridad de  512, 768 y 1024 bits donde sólo pervaleció el primer nivel, dejando fuera dos niveles de seguridad más altos. En esta tesis se desea implementar algoritmos para multiplicación rápida de polinomios para los mayores niveles de seguridad. Para ello se requiere tomar en consideración fundamentos matemáticos claves como \emph{teoría de reticulados} y \emph{técnicas de multiplicación eficiente}, entre éstas tenemos \textbf{Algoritmo de Karatsuba}, \textbf{Algoritmo de Toom-Cook} y \textbf{Algoritmo de Transformada Rápida de Föurier}.
+
+
+\subsection*{Palabras Clave}
+Criptografía post-cuántica - Lattices - Algoritmo de Karatsuba - Algoritmo de Toom-Cook - Algoritmo de Transformada Rápida de Föurier  
+
+\newpage
+\section*{
+    %dedicatoria
+}
+\begin{flushright}
+
+\emph{
+A la memoria de ... 
+}               
+\end{flushright}
+
+\newpage
+
+\section*{Agradecimientos}
+Agradezco a mis profesores.\\
+\newline
+Agradezco a mis padres.\\
+\newline
+Agradezco a mi familia.\\
+\newline
+Agradezco a mis colegas y amigos.
+\newline 
+Agradecimientos... 
+\newpage
+
+\input{config/ArbolContenidos}
+
+\newpage
+\section{Referencias Bibliográficas}
+\printbibliography[filter=articulos, title={Artículos y Conferencias}]
+\printbibliography[filter=libros, title={Libros}]
+\printbibliography[filter=tesis, title={Tesis y Reportes}]
+\printbibliography[filter=miscelaneos, title={Misceláneos}]
+
+
+\end{document}
+ 

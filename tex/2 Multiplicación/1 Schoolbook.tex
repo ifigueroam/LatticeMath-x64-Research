@@ -1,0 +1,77 @@
+Existen diferentes métodos que permiten efectuar la multipilicación, siendo el que a continuación será descrito como el más elemental de todos. Su procedimiento pese a ser bastante rudimentario, suele adquirir una gran complejidad en cuánto a su eficiencia de rendimiento a la hora de multiplicar polinomios de grados grandes \cite{ilter2017efficient}, sin embargo, al ser un método inicial en que el resto de los algoritmos se basan \cite{liu2019optimized}, por lo tanto es necesario describirlo.\\
+\newline
+Dado dos polinomios \( a \) y \( b \) con \( n \) coeficientes en un anillo de polinomios, nuestro objetivo es calcular el producto \( a \cdot b \). \\
+\newline
+Cuando el anillo de polinomios es \( \mathbb{Z}[x] \) o \( \mathbb{Z}_q[x] \), la multiplicación \cite{kannwischer2022polynomial} se define como:
+\newline
+\[
+a \cdot b = \sum_{i=0}^{n-1} \sum_{j=0}^{n-1} a_i \cdot b_j \cdot x^{i+j}.
+\]
+\newline
+\\
+En el caso de que el anillo de polinomios sea \( \mathbb{Z}[x]/(x^n - 1) \), la multiplicación se transforma en:
+\newline
+\[
+a \cdot b \equiv \sum_{i=0}^{n-1} \sum_{j=i+1}^{n-1} a_i \cdot b_j \cdot x^{i+j} + \sum_{j=1}^{n-1} \sum_{i=n-j}^{n-1} a_i \cdot b_j \cdot x^{i+j-n} \pmod{x^n - 1}.
+\]
+\newline
+\\
+De manera similar, para \( \mathbb{Z}[x]/(x^n + 1) \), la multiplicación se define como:
+\newline
+\[
+a \cdot b \equiv \sum_{i=0}^{n-1} \sum_{j=i+1}^{n-1} a_i \cdot b_j \cdot x^{i+j} - \sum_{j=1}^{n-1} \sum_{i=n-j}^{n-1} a_i \cdot b_j \cdot x^{i+j-n} \pmod{x^n + 1}.
+\]
+\newline
+\\
+Dado que normalmente se trabaja con anillos de polinomios sobre \( \mathbb{Z}_q \) en lugar de sobre \( \mathbb{Z} \), las operaciones intermedias de adición y multiplicación de coeficientes se pueden realizar usando módulo \( q \).\\
+\newline
+A continuación un ejemplo de multiplicación Schoolbook en $\mathbb{Z}_q[x]/(x^n + 1)$\\
+\newline
+\newpage
+\begin{flushleft}
+Consideremos dos polinomios en el anillo $\mathbb{Z}_5[x]/(x^4 + 1)$:
+\end{flushleft}
+\[
+a(x) = 2x^3 + 3x + 1 \quad \text{y} \quad b(x) = x^2 + 4x + 2
+\]
+\newline
+El producto $c(x) = a(x) \cdot b(x)$ se calcula mediante:
+\\
+\begin{enumerate}
+    \item \textbf{Multiplicación estándar}:
+    \bigskip
+    \begin{align*}
+    c(x) &= (2x^3 + 3x + 1)(x^2 + 4x + 2) \\
+         &= 2x^3 \cdot x^2 + 2x^3 \cdot 4x + 2x^3 \cdot 2 \\
+         &\quad + 3x \cdot x^2 + 3x \cdot 4x + 3x \cdot 2 \\
+         &\quad + 1 \cdot x^2 + 1 \cdot 4x + 1 \cdot 2 \\
+         &= 2x^5 + 8x^4 + 4x^3 + 3x^3 + 12x^2 + 6x + x^2 + 4x + 2 \\
+         &= 2x^5 + 8x^4 + 7x^3 + 13x^2 + 10x + 2
+    \end{align*}
+    \item \textbf{Reducción módulo $(x^4 + 1)$ y $\mathbb{Z}_5$}:
+    \bigskip
+    \\
+    \\
+    Usando que $x^4 \equiv -1 \pmod{x^4 + 1}$:
+    \begin{align*}
+    x^5 &\equiv -x \pmod{x^4 + 1} \\
+    x^4 &\equiv -1 \pmod{x^4 + 1}
+    \end{align*}
+    \\
+    Aplicando la reducción y módulo 5:
+    \\
+    \begin{align*}
+    c(x) &\equiv 2(-x) + 8(-1) + 7x^3 + 13x^2 + 10x + 2 \\
+         &\equiv -2x - 8 + 7x^3 + 13x^2 + 10x + 2 \\
+         &\equiv 7x^3 + 13x^2 + 8x - 6 \\
+         &\equiv 2x^3 + 3x^2 + 3x + 4 \pmod{5}
+    \end{align*}
+\end{enumerate}
+
+El resultado final es:
+\\
+\[
+a(x) \cdot b(x) \equiv \boxed{2x^3 + 3x^2 + 3x + 4} \quad \text{en } \mathbb{Z}_5[x]/(x^4 + 1)
+\]
+
+\newpage

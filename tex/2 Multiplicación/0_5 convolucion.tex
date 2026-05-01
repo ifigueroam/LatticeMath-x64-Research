@@ -1,0 +1,7 @@
+Previo a describir los algoritmos, es necesario explicar el concepto matemático de \emph{convolución}. La convolución \cite{elliott1982fast} (escrita como \( \ast \)) de dos funciones \( f(x) \) y \( g(x) \) se define como:
+
+\[
+[f \ast g](x) = \int f(\tau) g(x - \tau) \, d\tau.
+\]
+
+Sin embargo, si \( f \) y \( g \) son polinomios en \( \mathbb{Z}[x] \) (o \( \mathbb{Z}_q[x] \)), la convolución de \( f \) y \( g \) es equivalente a la multiplicación de polinomios. De manera similar, la convolución cíclica es equivalente a la multiplicación en \( \mathbb{Z}[x]/(x^n - 1) \) (o \( \mathbb{Z}_q[x]/(x^n - 1) \)).

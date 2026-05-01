@@ -1,0 +1,72 @@
+
+    
+Un \textbf{anillo de polinomios} es una estructura algebraica de la forma:
+\[
+R_q = \mathbb{Z}_q[x]/(f(x))
+\]
+donde:
+\begin{itemize}
+\item $\mathbb{Z}_q$ es el anillo de enteros módulo $q$ (generalmente primo)
+\item $f(x)$ es un polinomio mónico irreducible de grado $n$
+\item $(f(x))$ denota el anillo de polinomios generado por $f(x)$
+\end{itemize}
+
+\textbf{Ejemplo}: Para NTRU \cite{Hoffstein1998algorithmic} se usa:
+\[
+R_q = \mathbb{Z}_q[x]/(x^N - 1)
+\]
+con $N$ primo para garantizar que $x^N - 1$ se factorice en irreducibles.
+
+\subsubsection{Representación Polinomial de un Lattice}
+
+Todo retícula $n$-dimensional puede representarse mediante un anillo de polinomios en $R_q$:
+\[
+\mathscr{L}(I) = \{ a_0 + a_1x + \cdots + a_{n-1}x^{n-1} \mid (a_0,\ldots,a_{n-1}) \in \mathbb{Z}^n \}
+\]
+donde $I \subset R_q$ es un anillo de polinomios.\\
+\newline
+\textbf{Propiedades clave}:
+\begin{itemize}
+\item La base del retícula corresponde a los coeficientes de los generadores del anillo de polinomios
+\item La norma del vector más corto (SVP) equivale al polinomio no nulo de menor norma en el anillo de polinomios
+\end{itemize}
+
+Para un retícula $L \subset \mathbb{R}^n$ con base $\mathbf{B} = \{\mathbf{b}_1,\ldots,\mathbf{b}_n\}$, su representación polinomial es:
+\[
+L \cong \left\{ \sum_{i=1}^n a_i b_i(x) \mid a_i \in \mathbb{Z} \right\} \subset R_q
+\]
+donde $b_i(x)$ son polinomios asociados a los vectores base.\\
+\newline
+Todas las operaciones que se pueden aplicar a retículas tienen su correspondencia en su representación polinomial, las cuales son las siguientes:
+
+\begin{table}[h]
+\centering
+\caption{Correspondencia entre operaciones}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Reticular} & \textbf{Polinomial} \\ \hline
+Suma de vectores & Suma de polinomios \\ \hline
+Multiplicación por escalar & Multiplicación por monomio \\ \hline
+Producto interno & Multiplicación en $R_q$ \\ \hline
+Norma $\|\mathbf{v}\|$ & $\sqrt{\sum |c_i|^2}$ (coefs.) \\ \hline
+\end{tabular}
+\end{table}
+
+Los esquemas basados en retículas como NTRU, Kyber y Saber usan esta representación porque:
+
+\begin{itemize}
+\item La multiplicación polinomial es computacionalmente eficiente (usando NTT)
+\item Los problemas SVP/CVP se transforman en:
+\[
+\text{Encontrar } g(x) \in I \text{ tal que } \|g(x)\| \leq \beta
+\]
+\item La estructura de anillo permite operaciones con complejidad $\mathcal{O}(n \log n)$
+\end{itemize}
+
+\textbf{Ejemplo (NTRU)}:
+El retícula NTRU se genera por:
+\[
+\mathscr{L} = \{ (u,v) \in R_q^2 \mid u \equiv v * h \pmod{q} \}
+\]
+donde $h$ es la clave pública y $*$ es la convolución polinomial.
+

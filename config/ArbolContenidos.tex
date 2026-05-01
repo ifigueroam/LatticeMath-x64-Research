@@ -1,0 +1,146 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\begingroup
+\let\clearpage\relax
+\tableofcontents
+\endgroup
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\begingroup
+\let\clearpage\relax
+\listoffigures
+\endgroup
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\begingroup
+\let\clearpage\relax
+\listoftables
+\endgroup
+%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+\newpage
+
+%----------------------MARCO TEORICO---------------------
+
+\section*{Objetivos}
+A continuación se describen los objetivos de este proyecto.\\
+\newline
+\textbf{Objetivo general:}
+\begin{itemize}
+    \item Análisis y evaluación de algoritmos de multiplicación rápida para polinomios definido sobre cuerpo de primos \emph{q} grandes usando máximos niveles de seguridad
+    
+    \item Evaluar la eficiencia y optimización de algoritmos de multiplicación rápida para polinomios definidos sobre cuerpo \emph{q} de números primos grandes usando niveles de seguridad máximos.
+    
+\end{itemize}
+\textbf{Objetivos específicos:}
+\begin{itemize}
+    \item Analizar algoritmos de multiplicación rápida para polinomios definidos sobre cuerpo de números primos \emph{q} grandes usando máximos niveles de seguridad e identificar métodos para implementar de forma eficiente la multiplicación de polinomios.
+    
+    \item Para alcanzar el objetivo general, se pretende implementar de forma eficiente la multiplicación de polinomios bajo los siguientes métodos:
+    \\
+    \linebreak
+    - Algoritmo SchoolBook\\
+    - Algoritmo de Karatsuba\\
+    - Algoritmo Toom-cook\\
+    - Algoritmo NTT\\
+    \\
+    
+    \item \emph{Obsevación:} todos estos algoritmos para los primos \emph{q} de nivel de seguridad máxima, equivalente a \emph{q} 7681 bits de seguridad
+\end{itemize}
+
+    
+\newpage
+\section{Fundamentos Matemáticos}
+    \input{tex/1 Fundamentos/Intro}
+
+    \subsection{Aritmética Modular}
+        \input{tex/1 Fundamentos/1 aritmod/intro}
+    
+    \subsection{Teoría de Lattices}
+        \input{tex/1 Fundamentos/2 Lattice/intro}
+
+        \subsubsection{Definición de Lattices}
+            \input{tex/1 Fundamentos/2 Lattice/Definicion}
+
+        \subsubsection{El Vector más Corto (SVP)}
+            \input{tex/1 Fundamentos/2 Lattice/svp}
+
+        \subsubsection{El Vector más Cercano (CVP)}
+            \input{tex/1 Fundamentos/2 Lattice/cvp}
+
+    \subsection{Anillos de polinomios}
+        \input{tex/1 Fundamentos/3 anillos/ring}
+
+    \subsection{Raíces Enésimas de la Unidad}
+        \input{tex/1 Fundamentos/4 Raices enesimas/raices}
+
+
+\newpage
+\section{Algoritmos de Multiplicación Polinomial Eficiente}
+    \input{tex/2 Multiplicación/0 intro}
+
+    \subsection{Convolución}
+        \input{tex/2 Multiplicación/0_5 convolucion}
+
+    \subsection{Multiplicación Schoolbook}
+        \input{tex/2 Multiplicación/1 Schoolbook}
+
+    \subsection{Algoritmo de Karatsuba}
+        \input{tex/2 Multiplicación/2 Karatsuba}
+
+    \subsection{Algoritmo de Toom-Cook}
+        \input{tex/2 Multiplicación/3 toomcook}
+
+    \subsection{Transformada de Fourier Rápida (FFT)}
+        \input{tex/2 Multiplicación/4 FFT}
+
+    \subsubsection{Ejemplo de Multiplicación}
+        \input{tex/2 Multiplicación/5 ej FFT}
+
+\newpage 
+\section{Criptografía Basada en Lattices}
+    \input{tex/3 Cripto Lattices/intro}
+
+    \subsection{CRYSTALS-Kyber}
+        \input{tex/3 Cripto Lattices/1 Kyber/kyber}
+
+    \subsection{CRYSTALS-Dilithium}
+        \input{tex/3 Cripto Lattices/2 Dilithium/dildil}
+
+\section{Implementación de Algortimos}
+    
+    \subsection{Implementación de algoritmos de multiplicación de polinomios}
+    
+    \subsection{Implementación de librerías Zq para soporte de operaciones}
+    
+    \subsection{Implementación reciente algoritmos de multiplicación de polinomios}
+    
+\section{Optimizaciones a nivel de Hardware}
+
+    \subsection{Fase 1, Reducción de Barret}
+    
+    \subsection{Fase 2, Salto algorítmico para NTT}    
+    
+    \subsection{Fase 3, Vectorización SMID (AVX2)}
+    
+    \subsection{Fase 4, Arquitectura de Memoria (Global Arena)}
+    
+    \subsection{Fase 5, API}
+    
+    
+
+\section{Pruebas y Resultados}
+    
+    \subsection{Benchmarking}
+    
+    \subsection{Comparativas y resultados}
+
+    \subsection{Conclusión}
+
+\begin{comment}
+%--------------------------------------------------------
+
+%-------------------MARCO METODOLOGICO-------------------
+%\section{Marco metodológico}
+
+%\section{SCA para criptosistemas basados en Lattices}
+
+%--------------------------------------------------------
+\end{comment}

@@ -1,0 +1,35 @@
+
+
+Sea \( \mathcal{L} \subset \mathbb{R}^n \) una retícula generada por un conjunto de 
+vectores linealmente independientes \( \mathbf{b}_1, \mathbf{b}_2, \ldots, \mathbf{b}_n \) en \(\mathbb{R}^n\). Es decir,
+
+\[
+\mathcal{L} = \left\{ \sum_{i=1}^n z_i \mathbf{b}_i \mid z_i \in \mathbb{Z} \right\}
+\]
+\newline
+El problema del vector más cercano \cite{adhikari2014introduction} (CVP, por sus siglas en inglés) se define como encontrar el vector en la retícula \( \mathcal{L} \) que está más cerca de un vector objetivo dado \( \mathbf{t} \in \mathbb{R}^n \). Formalmente, se busca un vector \( \mathbf{v} \in \mathcal{L} \) tal que la distancia euclidiana entre \( \mathbf{v} \) y \( \mathbf{t} \) sea mínima. Matemáticamente, el CVP se puede expresar como:
+
+\[
+\text{CVP}(\mathcal{L}, \mathbf{t}) = \min_{\mathbf{v} \in \mathcal{L}} \|\mathbf{v} - \mathbf{t}\|
+\]
+\newline
+donde \(\|\mathbf{v} - \mathbf{t}\|\) denota la norma euclidiana de la diferencia entre \( \mathbf{v} \) y \( \mathbf{t} \), es decir,
+
+\[
+\|\mathbf{v} - \mathbf{t}\| = \sqrt{(v_1 - t_1)^2 + (v_2 - t_2)^2 + \cdots + (v_n - t_n)^2}
+\]
+\newline
+El problema de SVP puede ser reducido a una instancia de CVP \cite{micciancio2008efficient}, y tiene la misma dificultad NP \cite{goldreich1999approximating} (ya que SVP es NP-duro), por lo tanto no existe un algoritmo eficiente (en tiempo polinómico) para resolverlo en el caso general. Debido a esta complejidad, el CVP junto con el SVP se utilizan como base para la seguridad de muchos esquemas criptográficos basados en retículas.\\
+\newline
+Consideremos una retícula \( \mathcal{L} \) en \(\mathbb{R}^2\) generada por los vectores base \( \mathbf{b}_1 = (1, 2) \) y \( \mathbf{b}_2 = (3, 1) \). La retícula \( \mathcal{L} \) está dada por:
+
+\[
+\mathcal{L} = \{ a_1 \mathbf{b}_1 + a_2 \mathbf{b}_2 \mid a_1, a_2 \in \mathbb{Z} \}
+\]
+\newline
+Supongamos que se nos da un vector objetivo \( \mathbf{t} = (2, 2) \). Para resolver el CVP, debemos encontrar el vector \( \mathbf{v} \in \mathcal{L} \) que minimiza la distancia euclidiana a \( \mathbf{t} \). En este caso, podemos calcular la distancia euclidiana entre \( \mathbf{t} \) y varios vectores en \( \mathcal{L} \) para encontrar el vector más cercano. Supongamos que \( \mathbf{v} = a_1 \mathbf{b}_1 + a_2 \mathbf{b}_2 \). Entonces, la distancia euclidiana entre \( \mathbf{t} \) y \( \mathbf{v} \) es:
+
+\[
+\|\mathbf{v} - \mathbf{t}\| = \sqrt{((a_1 \mathbf{b}_1 + a_2 \mathbf{b}_2) - \mathbf{t}) \cdot ((a_1 \mathbf{b}_1 + a_2 \mathbf{b}_2) - \mathbf{t})}
+\]
+

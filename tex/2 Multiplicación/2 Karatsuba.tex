@@ -1,0 +1,38 @@
+El algoritmo de Karatsuba \cite{karatsuba1963multiplication} reduce la complejidad algorítmica a través de la descomposición del polinomio en polinomios más pequeños, lo que lo constituye como una técnica eficiente para la multiplicación de polinomios. A continuación se presenta una descripción del algoritmo:\\
+\newline
+\subsubsection{Etapa 1: Divide y Vencerás}
+Sean dos polinomios \( A(x) \) y \( B(x) \) de grado \( n \) al ser multiplicados, cada polinomio puede descomponerse y ser dividido en dos partes. Supongamos que \( A(x) \) y \( B(x) \) se pueden expresar como:
+
+\[
+A(x) = A_1(x) \cdot x^{m} + A_0(x)
+\]
+\[
+B(x) = B_1(x) \cdot x^{m} + B_0(x)
+\]
+\\
+donde \( m = \left\lceil \frac{n}{2} \right\rceil \) es la mitad del grado del polinomio, y \( A_1(x) \), \( A_0(x) \), \( B_1(x) \) y \( B_0(x) \) son polinomios de grado aproximadamente \( m \) o menores. La multiplicación de \( A(x) \) y \( B(x) \) se puede calcular como:
+
+\[
+A(x) \cdot B(x) = (A_1(x) \cdot x^{m} + A_0(x)) \cdot (B_1(x) \cdot x^{m} + B_0(x))
+\]
+\subsubsection{Etapa 2: Evaluación de Conjunto de Coordenadas}
+Expandiendo el producto y agrupando términos, se obtiene:
+
+\[
+A(x) \cdot B(x) = A_1(x) \cdot B_1(x) \cdot x^{2m} + (A_1(x) \cdot B_0(x) + A_0(x) \cdot B_1(x)) \cdot x^{m} + A_0(x) \cdot B_0(x)
+\]
+En lugar de calcular estos productos directamente, el algoritmo de Karatsuba usa tres productos intermedios de acuerdo a los coeficientes de los polinomios, se tiene:
+
+\begin{enumerate}
+    \item \( P_1 = A_1(x) \cdot B_1(x) \)
+    \item \( P_2 = A_0(x) \cdot B_0(x) \)
+    \item \( P_3 = (A_1(x) + A_0(x)) \cdot (B_1(x) + B_0(x)) \)
+\end{enumerate}
+\subsubsection{Etapa 3: Simplificación}
+Luego, se calcula el producto combinado usando:
+
+\[
+A(x) \cdot B(x) = P_1 \cdot x^{2m} + (P_3 - P_1 - P_2) \cdot x^{m} + P_2
+\]
+
+Esta técnica reduce la complejidad de la multiplicación de polinomios en comparación con el método tradicional \cite{weimerskirch2006generalizations} de multiplicación de término a término, otorgando una mejora significativa que es más eficiente, simplificando la complejidad computacional a (\( O(n^{\log_2 3}) \approx O(n^{1.585}) \).

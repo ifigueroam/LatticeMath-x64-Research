@@ -1,0 +1,169 @@
+La Transformada de Fourier es una herramienta matemática que permite descomponer una señal o función en una combinación de funciones sinusoidales, es decir, transforma una función del dominio del tiempo (o espacio) al dominio de la frecuencia. Se utiliza ampliamente en diversas áreas como procesamiento de señales, física, análisis de datos y algoritmos.\\
+\newline
+Para una función continua $f(t)$, su Transformada de Fourier se define como:
+\[
+F(\omega) = \int_{-\infty}^\infty f(t) e^{-i \omega t} \, dt,
+\]
+donde:
+\begin{itemize}
+    \item $f(t)$ es la función en el dominio del tiempo.
+    \item $F(\omega)$ es la función transformada en el dominio de la frecuencia.
+    \item $\omega$ es la frecuencia angular (en radianes por segundo).
+\end{itemize}
+
+La transformada inversa, que permite recuperar la función original $f(t)$ a partir de $F(\omega)$, se expresa como:
+\[
+f(t) = \frac{1}{2\pi} \int_{-\infty}^\infty F(\omega) e^{i \omega t} \, d\omega.
+\]
+
+En el caso discreto, para una señal de $N$ puntos $x[n]$, la Transformada Discreta de Fourier (DFT) se define como:
+\[
+X[k] = \sum_{n=0}^{N-1} x[n] e^{-i \frac{2\pi}{N} k n}, \quad k = 0, 1, \ldots, N-1,
+\]
+donde:
+\begin{itemize}
+    \item $x[n]$ representa la señal en el dominio del tiempo discreto.
+    \item $X[k]$ es la representación de la señal en el dominio de la frecuencia.
+\end{itemize}
+
+La DFT se puede calcular de manera eficiente utilizando el algoritmo de la Transformada Rápida de Fourier (FFT), que reduce la complejidad computacional de $\mathcal{O}(N^2)$ a $\mathcal{O}(N \log N)$.\\
+\newline
+La Transformada de Fourier tiene aplicaciones en la compresión de datos (como en el formato MP3), análisis de imágenes, simulaciones físicas, y solución de ecuaciones diferenciales, entre muchas otras áreas.
+
+\subsubsection{Transformada de Fourier en Criptografía Basada en Lattices}
+
+En criptografía basada en lattices, los polinomios son utilizados para representar elementos en un espacio algebraico definido por un anillo modular. Estos anillos están estructurados como $\mathbb{Z}_q[x]/(x^n + 1)$, donde $\mathbb{Z}_q$ es el conjunto de enteros módulo $q$ y $x^n + 1$ es el polinomio irreducible que define la reducción modular.  \\
+\newline
+Dado un polinomio $a(x)$ de grado $n-1$ representado como:
+\[
+a(x) = a_0 + a_1x + a_2x^2 + \cdots + a_{n-1}x^{n-1},
+\]
+y otro polinomio $b(x)$ de la misma forma, su producto en $\mathbb{Z}_q[x]/(x^n + 1)$ se define como:
+\[
+c(x) = a(x) \cdot b(x) \mod (x^n + 1),
+\]
+donde el resultado $c(x)$ también tiene grado a lo sumo $n-1$.  \\
+\newline
+La multiplicación de $a(x)$ y $b(x)$ se realiza siguiendo estos pasos:  
+
+\begin{enumerate}
+    \item \textbf{Convolución de Coeficientes:}  
+    El producto de los polinomios antes de la reducción se calcula como:
+    \[
+    c_k = \sum_{i=0}^{n-1} \sum_{j=0}^{n-1} a_i b_j \delta_{i+j \equiv k \, (\text{mod } n)},
+    \]
+    donde $\delta$ es la función indicadora que asegura que los índices $i+j$ se reducen módulo $n$.
+
+    \item \textbf{Reducción Modular en $x^n + 1$:}
+    La reducción se aplica utilizando la relación:
+    \[
+    x^n \equiv -1 \pmod{x^n + 1}.
+    \]
+    Esto implica que cualquier término $x^m$ con $m \geq n$ se reduce como:
+    \[
+    x^m = x^{m \mod n} \cdot (-1)^{\lfloor m/n \rfloor}.
+    \]
+
+    \item \textbf{Reducción de Coeficientes Módulo $q$:}
+    Después de calcular $c_k$, los coeficientes resultantes se reducen módulo $q$:
+    \[
+    c_k \equiv c_k \pmod{q}, \quad \text{para } k = 0, 1, \ldots, n-1.
+    \]
+\end{enumerate}
+
+Para optimizar este proceso, la multiplicación se puede expresar en términos del dominio de la frecuencia utilizando la Transformada Discreta de Fourier (DFT). Sea $\omega$ la raíz $n$-ésima de la unidad en $\mathbb{Z}_q$, definida como $\omega = e^{2\pi i / n}$. Entonces:  
+
+\begin{itemize}
+    \item  Los polinomios $a(x)$ y $b(x)$ se evalúan en las raíces de la unidad:
+    \[
+    \hat{a}(k) = \sum_{j=0}^{n-1} a_j \omega^{jk}, \quad \hat{b}(k) = \sum_{j=0}^{n-1} b_j \omega^{jk}.
+    \]
+    \item La multiplicación se realiza punto a punto:
+    \[
+    \hat{c}(k) = \hat{a}(k) \cdot \hat{b}(k).
+    \]
+\end{itemize}
+
+Para esto se ocupa la \textbf{operación mariposa}. La operación mariposa es la unidad básica de cómputo en el algoritmo de Transformada Teórica de Números (NTT). Dados dos puntos de datos $a$ y $b$, y una raíz de la unidad $\omega$, la mariposa realiza las siguientes operaciones:
+
+\begin{algorithm}[H]
+\caption{Operación Mariposa NTT}
+\begin{algorithmic}[1]
+\Require $a, b \in \mathbb{Z}_q$, $\omega$ raíz $n$-ésima de la unidad módulo $q$
+\Ensure Par transformado $(A, B)$
+\State $A \leftarrow (a + \omega \cdot b) \mod q$
+\State $B \leftarrow (a - \omega \cdot b) \mod q$
+\end{algorithmic}
+\end{algorithm}
+
+Esta operación puede representarse visualmente como:
+
+\[
+\begin{tikzpicture}[node distance=2cm]
+\node (a) {$a$};
+\node (b) [below of=a] {$b$};
+\node (A) [right of=a, xshift=2cm] {$A$};
+\node (B) [right of=b, xshift=2cm] {$B$};
+
+\draw[->] (a) -- (A) node[midway, above] {$+$};
+\draw[->] (a) -- (B) node[midway, above] {$+$};
+\draw[->] (b) -- (A) node[midway, below] {$\times \omega$};
+\draw[->] (b) -- (B) node[midway, below] {$\times (-\omega)$};
+\end{tikzpicture}
+\]
+
+Donde:
+\begin{itemize}
+\item $A$ y $B$ son los resultados de la transformación
+\item $\omega$ es una raíz de la unidad apropiada para el anillo $\mathbb{Z}_q$
+\item Las operaciones se realizan módulo $q$
+\end{itemize}
+
+La operación mariposa de la Transformada Teórica de Números (NTT) es fundamental en criptosistemas basados en lattices, particularmente en esquemas post-cuánticos estandarizados por el NIST. La operación mariposa permite:
+\begin{itemize}
+\item \textbf{Multiplicación Polinomial Eficiente}: Permite calcular productos en anillos $\mathbb{Z}_q[x]/(x^n+1)$ con complejidad $\mathcal{O}(n\log n)$ en lugar de $\mathcal{O}(n^2)$.
+
+\item \textbf{Aceleración de Operaciones}: Es crucial en esquemas como Kyber (KEM) y Dilithium (Firma Digital), donde el 70-80\% del tiempo de ejecución se gasta en multiplicaciones polinomiales.
+
+\item \textbf{Reducción de Costo Computacional}: Al implementarse con mariposas, reduce las operaciones modulares requeridas.
+\end{itemize}
+
+\subsubsection{Proceso de la FFT Inversa para Polinomios en Lattices}
+
+Dado un polinomio $c(x)$ obtenido después de realizar la multiplicación en el dominio de la frecuencia, los coeficientes de $c(x)$ se representan como $\hat{c}(k)$, que son las evaluaciones de $c(x)$ en las raíces $n$-ésimas de la unidad. La FFT inversa transforma estos coeficientes de vuelta al dominio del tiempo, es decir, al dominio de los polinomios.\\
+\newline
+Primero, sea $\omega$ la raíz primitiva $n$-ésima de la unidad en el campo $\mathbb{Z}_q$, tal que:
+\\
+\[
+\omega = e^{2\pi i / n}.
+\]
+\\
+Las evaluaciones de $c(x)$ en el dominio de la frecuencia, denotadas por $\hat{c}(k)$, son los productos punto a punto de las evaluaciones de los polinomios $a(x)$ y $b(x)$ en las raíces de la unidad. Para recuperar los coeficientes originales $c_j$ del polinomio, se aplica la transformada inversa:
+\\
+\[
+c_j = \frac{1}{n} \sum_{k=0}^{n-1} \hat{c}(k) \omega^{-jk} \pmod{q},
+\]
+\\
+Donde $j = 0, 1, \ldots, n-1$. Esta fórmula indica que cada coeficiente $c_j$ es una combinación lineal de los valores $\hat{c}(k)$, ponderados por las potencias correspondientes de $\omega^{-j}$.
+\\
+\newline
+El factor $\frac{1}{n}$ es necesario para normalizar el resultado, ya que la FFT convencional no incluye esta normalización. Este paso asegura que los coeficientes $c_j$ resultantes se ajusten correctamente a las restricciones del anillo $\mathbb{Z}_q$.
+\\
+\newline
+En términos de implementación, la FFT inversa es similar a la FFT directa, pero en lugar de realizar la transformada hacia adelante, se calcula la transformada hacia atrás. La complejidad computacional de la FFT inversa es igual a la de la FFT directa, es decir, $\mathcal{O}(n \log n)$, lo que permite una recuperación eficiente de los coeficientes del polinomio en el caso de multiplicación modular en un anillo de polinomios.
+\\
+\newline
+Este proceso es esencial en la criptografía basada en lattices, donde la FFT inversa permite la reconstrucción rápida de los polinomios después de realizar operaciones en el dominio de la frecuencia, como la multiplicación de polinomios en el contexto de esquemas criptográficos como NTRU.
+\\
+\newpage
+Así el proceso completo se puede ver como muestra la figura \ref{fig:fft}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.4]{img/Polynomial-multiplication.png}
+    \caption{Proceso de multiplicación de polinomios con FFT}
+    \label{fig:fft}
+\end{figure}
+\begin{center}
+    Fuente: https://www.researchgate.net/figure/Polynomial-multiplication\_fig2\_3049587.
+\end{center}

@@ -1,0 +1,157 @@
+El algoritmo \textbf{Toom-Cook-3} contribuye a ser una técnica eficiente para la multiplicación de polinomios. Constituye una generalización del algoritmo de Karatsuba el cuál usa el principio de divide y vencerás descomponiendo el problema en partes más pequeñas para reducir la complejidad computacional.\\
+\newline
+El algoritmo se subdivide en cuatro partes fundamentales:
+\begin{enumerate}
+    \item \textbf{División en Partes}: Sean dos polinomios \( A(x) \) y \( B(x) \) de grado \( 2n \), se dividen en tres partes cada uno:
+    \[
+    A(x) = A_2 x^{2n} + A_1 x^n + A_0
+    \]
+    \[
+    B(x) = B_2 x^{2n} + B_1 x^n + B_0
+    \]
+    \item \textbf{Evaluación}: Se evalúan los polinomios en varios puntos (típicamente 0, 1, -1, 2, e \(\infty\)) para obtener valores intermedios.
+    \item \textbf{Multiplicación}: Se multiplican los valores evaluados para obtener los productos en los puntos evaluados.
+    \item \textbf{Interpolación}: Se utiliza interpolación para reconstruir el polinomio resultante a partir de los productos evaluados.
+\end{enumerate}
+
+
+La complejidad del algoritmo \textbf{Toom-Cook-3} es \( O(n^{\log_3 5}) \approx O(n^{1.465}) \), lo que lo hace más eficiente que la multiplicación clásica (\( O(n^2) \)) y el algoritmo de Karatsuba.\\
+\newline
+\\
+El algoritmo \textbf{Toom-Cook-3} demuestra ser un método eficiente para la multiplicación de polinomios grandes, por tanto se pretende ejemplificar el funcionamiento de éste algoritmo en el siguiente apartado.
+
+\subsubsection{Etapa 1: División polinomial}
+
+Dados dos polinomios \( A(x) \) y \( B(x) \) de grado \( 2n \), serán  divididos en tres partes cada uno:
+
+\[
+A(x) = A_2 x^{2n} + A_1 x^n + A_0-
+\]
+\[
+B(x) = B_2 x^{2n} + B_1 x^n + B_0
+\]
+
+Para ello, se ejemplificarán con siguientes polinomios:
+
+\[
+A(x) = 2x^4 + 3x^2 + 1
+\]
+\[
+B(x) = x^4 + 4x^2 + 2
+\]
+
+Se dividen \( A(x) \) y \( B(x) \) en tres partes:
+
+\[
+A(x) = 2x^4 + 3x^2 + 1 \quad \Rightarrow \quad A_2 = 2, \quad A_1 = 0, \quad A_0 = 3x^2 + 1
+\]
+\[
+B(x) = x^4 + 4x^2 + 2 \quad \Rightarrow \quad B_2 = 1, \quad B_1 = 0, \quad B_0 = 4x^2 + 2
+\]
+
+\subsubsection{Etapa 2: Evaluación en Puntos}
+
+Se evlúan los polinomios en los puntos \( x = 0, 1, -1, 2, \) y \( \infty \).
+
+\begin{itemize}
+    \item Si  \( x = 0 \):
+    \[
+    A(0) = 2(0)^4 + 3(0)^2 + 1 = 1
+    \]
+    \[
+    B(0) = 1(0)^4 + 4(0)^2 + 2 = 2
+    \]
+
+    \item Si \( x = 1 \):
+    \[
+    A(1) = 2(1)^4 + 3(1)^2 + 1 = 2 + 3 + 1 = 6
+    \]
+    \[
+    B(1) = 1(1)^4 + 4(1)^2 + 2 = 1 + 4 + 2 = 7
+    \]
+
+    \item Si \( x = -1 \):
+    \[
+    A(-1) = 2(-1)^4 + 3(-1)^2 + 1 = 2 + 3 + 1 = 6
+    \]
+    \[
+    B(-1) = 1(-1)^4 + 4(-1)^2 + 2 = 1 + 4 + 2 = 7
+    \]
+
+    \item Si \( x = 2 \):
+    \[
+    A(2) = 2(2)^4 + 3(2)^2 + 1 = 32 + 12 + 1 = 45
+    \]
+    \[
+    B(2) = 1(2)^4 + 4(2)^2 + 2 = 16 + 16 + 2 = 34
+    \]
+
+    \item Si \( x = \infty \):
+    \[
+    A(\infty) = 2
+    \]
+    \[
+    B(\infty) = 1
+    \]
+\end{itemize}
+
+\subsubsection{Etapa 3: Multiplicación en los Puntos Evaluados}
+
+Se multiplican los valores evaluados de \( A(x) \) y \( B(x) \) en cada punto:
+
+\[
+C(0) = A(0) \cdot B(0) = 1 \cdot 2 = 2
+\]
+\[
+C(1) = A(1) \cdot B(1) = 6 \cdot 7 = 42
+\]
+\[
+C(-1) = A(-1) \cdot B(-1) = 6 \cdot 7 = 42
+\]
+\[
+C(2) = A(2) \cdot B(2) = 45 \cdot 34 = 1530
+\]
+\[
+C(\infty) = A(\infty) \cdot B(\infty) = 2 \cdot 1 = 2
+\]
+
+\subsubsection{Etapa 4: Proceso de Interpolación}
+
+Posteriormente se multiplican los valores \( C(0), C(1), C(-1), C(2), \) y \( C(\infty) \) para reconstruir el polinomio resultante \( C(x) \).\\
+\newline
+Resultando un polinomio \( C(x) \) de la forma:
+
+\[
+C(x) = c_4 x^4 + c_3 x^3 + c_2 x^2 + c_1 x + c_0
+\]
+
+Utilizando los valores evaluados, se puede resolver el sistema de ecuaciones para encontrar los coeficientes \( c_4, c_3, c_2, c_1, \) y \( c_0 \).
+
+\begin{align*}
+C(0) &= c_0 = 2 \\
+C(1) &= c_4 + c_3 + c_2 + c_1 + c_0 = 42 \\
+C(-1) &= c_4 - c_3 + c_2 - c_1 + c_0 = 42 \\
+C(2) &= 16c_4 + 8c_3 + 4c_2 + 2c_1 + c_0 = 1530 \\
+C(\infty) &= c_4 = 2
+\end{align*}
+
+Al resolver éste sistema, se obtiene:
+
+\[
+c_4 = 2, \quad c_3 = 0, \quad c_2 = 10, \quad c_1 = 0, \quad c_0 = 2
+\]
+
+Por lo tanto, el polinomio resultante es:
+
+\[
+C(x) = 2x^4 + 10x^2 + 2
+\]
+
+Finalmente, el producto de polinomios \( A(x) \) y \( B(x) \) es:
+
+\[
+A(x) \cdot B(x) = 2x^4 + 10x^2 + 2
+\]
+
+Toom-Cook-3 se utiliza en criptografía para multiplicar polinomios grandes de manera eficiente, especialmente en esquemas basados en retículas como NTRU y Kyber.
+
