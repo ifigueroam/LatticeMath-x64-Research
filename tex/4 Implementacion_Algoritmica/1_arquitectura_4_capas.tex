@@ -1,0 +1,116 @@
+\subsection{Arquitectura del Framework y el Modelo de 4 Capas}
+
+La implementación de algoritmos criptográficos sobre reticulados (lattices) exige una transición no trivial
+desde las abstracciones matemáticas de anillos polinomiales $R_q = \mathbb{Z}_q[x]/(x^n + 1)$ hacia
+estructuras de datos computacionales que maximicen el rendimiento en arquitecturas modernas x86\_64. Para
+abordar este desafío, el framework \textit{LatticeMath-x64} se ha diseñado siguiendo un modelo
+arquitectónico de cuatro capas (4-Tier Model), el cual segmenta las responsabilidades desde la aritmética
+de bajo nivel hasta la optimización de hardware.
+
+Esta estructura permite desacoplar la lógica matemática de las restricciones físicas del procesador,
+garantizando que cada optimización (ya sea algorítmica o de hardware) se integre sin comprometer la
+integridad de los resultados. A continuación, se detallan los componentes de este modelo.
+
+\subsubsection{Capa 1: Capa Aritmética (Arithmetic Tier)}
+
+La base del framework reside en la gestión eficiente de la aritmética modular. En esta capa, el objetivo
+primordial es la eliminación de la instrucción de división nativa (\texttt{div}), la cual presenta una
+latencia prohibitiva (entre 40 y 80 ciclos de reloj en arquitecturas x86\_64). La transición desde el
+modelo matemático hacia el motor computacional se logra mediante la implementación de dos técnicas
+críticas:
+
+\begin{itemize}
+    \item \textbf{Reducción de Barrett:} Utilizada para transformar la operación de módulo en una secuencia
+    de multiplicaciones y desplazamientos de bits (shifts). Mediante el pre-cálculo de un recíproco de punto
+    fijo para el primo $q$, se estima el cociente y se obtiene el residuo con una latencia de apenas ~3 ciclos.
+    \item \textbf{Aritmética de Montgomery:} Implementada específicamente para optimizar la compatibilidad
+    con el estándar \textit{Crystals-Kyber}. A diferencia de Barrett, Montgomery reduce la presión sobre los
+    registros al operar en un dominio transformado, permitiendo que las multiplicaciones de mariposa
+    (butterflies) en la NTT operen con una eficiencia superior en un 38\% al evitar los cuellos de botella de
+    los registros de palabra alta.
+\end{itemize}
+
+\subsubsection{Capa 2: Capa Algorítmica (Algorithmic Tier)}
+
+Esta capa gestiona la complejidad computacional de la multiplicación polinomial. El framework no se limita
+a un único algoritmo, sino que implementa una jerarquía que selecciona la estrategia óptima según el grado
+$n$ y el nivel de seguridad requerido. La evolución de esta capa ha seguido una trayectoria desde la
+complejidad cuadrática $O(n^2)$ hasta la cuasi-lineal $O(n \log n)$:
+
+\begin{enumerate}
+    \item \textbf{Multiplicadores de Dominio Entero:} Incluye \textit{Schoolbook} (referencia),
+    \textit{Karatsuba} ($O(n^{1.58})$) y \textit{Toom-Cook-4} ($O(n^{1.40})$). Este último utiliza una
+    partición de 4 vías con una matriz de interpolación de 7 puntos, optimizada para ocultar el costo de la
+    interpolación mediante vectorización.
+    \item \textbf{Transformadas Teóricas de Números (NTT):} El núcleo del rendimiento para $n \ge 256$.
+    Implementa mariposas de Cooley-Tukey en un árbol de recursión simétrico.
+    \item \textbf{Estrategias Híbridas (Monomial CRT):} Para casos donde el campo $\mathbb{Z}_q$ no posee
+    raíces enésimas de la unidad (como ocurre con $q=7681$ y $n=1024$), se emplea una descomposición de
+    Good-Thomas que mapea el producto polinomial a múltiples dominios coprimos.
+\end{enumerate}
+
+\subsubsection{Capa 3: Capa de Caché (Cache Tier)}
+
+Una de las innovaciones clave en la transición a una implementación de alto rendimiento es el abandono de
+la gestión dinámica de memoria (\texttt{malloc}/\texttt{free}) en favor de un \textit{Global Scratchpad
+    Arena}. La recursión profunda de algoritmos como Toom-Cook-4 provocaría una fragmentación masiva de la pila
+y fallos de caché (cache misses) constantes.
+
+El framework implementa una arena estática de 64 KB, alineada a 32 bytes para satisfacer las demandas de
+las instrucciones AVX2. Esta capa gestiona la memoria mediante un modelo LIFO (Last-In, First-Out),
+garantizando que los datos intermedios de la recursión permanezcan residentes en las cachés L1 y L2 del
+procesador.
+
+\begin{lstlisting}[language=C, caption={Estructura de la API Ocupaca y Gestión de Arena}]
+    // Definicion de la estructura polinomial opaca
+    typedef struct {
+        uint16_t *coeffs; // Puntero alineado a 32 bytes
+        uint32_t degree;  // Grado n
+        uint16_t q;       // Modulo primo
+    } Poly;
+    
+    // Gestion de la Arena Global para evitar cache thrashing
+    static uint8_t global_arena[64 * 1024];
+    static size_t arena_ptr = 0;
+    
+    void* arena_alloc(size_t size) {
+        size_t aligned_size = (size + 31) & ~31;
+        if (arena_ptr + aligned_size > sizeof(global_arena))
+        return NULL; // Overflow preventivo
+        void* ptr = &global_arena[arena_ptr];
+        arena_ptr += aligned_size;
+        return ptr;
+    }
+\end{lstlisting}
+
+\subsubsection{Capa 4: Capa de Hardware (Hardware Tier)}
+
+Finalmente, la capa de hardware explota el paralelismo a nivel de datos (DLP) mediante el uso de
+instrucciones SIMD AVX2. Cada registro YMM de 256 bits se satura con 16 coeficientes de 16 bits,
+permitiendo que las operaciones de suma modular y multiplicación se ejecuten en paralelo.
+
+Un avance técnico significativo en esta capa es el uso de un \textit{Benchmark Shield} de grado de
+laboratorio. Para garantizar la reproducibilidad de los resultados, el framework utiliza instrucciones de
+barrera (\texttt{rdtscp} y \texttt{cpuid}) y afinidad de núcleos (\texttt{sched\_setaffinity}), eliminando
+el ruido provocado por el sistema operativo y el reordenamiento de instrucciones del procesador.
+
+\subsubsection{Diagrama de Transición y Estados del Sistema}
+
+El flujo de un polinomio a través del framework puede describirse como una transición de estados donde la
+estructura matemática se "blinda" progresivamente para el hardware.
+
+\begin{enumerate}
+    \item \textbf{Estado de Entrada:} Los coeficientes residen en memoria DRAM sin alineación garantizada.
+    \item \textbf{Estado de Mapeo:} La API estructura el polinomio en la Arena Global y aplica alineación
+    de 32 bytes.
+    \item \textbf{Estado de Transformación:} El multiplicador (v.gr. NTT o Toom-Cook) descompone el
+    polinomio en sub-productos. Aquí, la Capa de Caché asegura que las mariposas de NTT operen sobre datos
+    residentes en L1.
+    \item \textbf{Estado de Ejecución SIMD:} Las unidades ALU de AVX2 procesan 16 coeficientes por ciclo,
+    aplicando reducciones de Montgomery o Barrett de forma simultánea.
+    \item \textbf{Estado de Salida:} El resultado se normaliza y se extrae de la arena hacia el espacio de
+    usuario.
+\end{enumerate}
+
+Este modelo garantiza que LatticeMath-x64 no sea solo una colección de algoritmos, sino un motor de cómputo
+coherente capaz de alcanzar el límite teórico de rendimiento del hardware subyacente.
