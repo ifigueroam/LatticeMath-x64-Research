@@ -22,7 +22,7 @@ críticas:
 \begin{itemize}
     \item \textbf{Reducción de Barrett:} Utilizada para transformar la operación de módulo en una secuencia
     de multiplicaciones y desplazamientos de bits (shifts). Mediante el pre-cálculo de un recíproco de punto
-    fijo para el primo $q$, se estima el cociente y se obtiene el residuo con una latencia de apenas ~3 ciclos.
+    fijo para el primo $q$, se estima el cociente y se obtiene el residuo con una latencia de apenas $\sim 3$ ciclos.
     \item \textbf{Aritmética de Montgomery:} Implementada específicamente para optimizar la compatibilidad
     con el estándar \textit{Crystals-Kyber}. A diferencia de Barrett, Montgomery reduce la presión sobre los
     registros al operar en un dominio transformado, permitiendo que las multiplicaciones de mariposa
@@ -30,7 +30,7 @@ críticas:
     los registros de palabra alta.
 \end{itemize}
 
-\subsubsection{Capa 2: Capa Algorítmica (Algorithmic Tier)}
+\subsubsection{Capa 2: Capa Algorítmica}
 
 Esta capa gestiona la complejidad computacional de la multiplicación polinomial. El framework no se limita
 a un único algoritmo, sino que implementa una jerarquía que selecciona la estrategia óptima según el grado
@@ -61,7 +61,7 @@ las instrucciones AVX2. Esta capa gestiona la memoria mediante un modelo LIFO (L
 garantizando que los datos intermedios de la recursión permanezcan residentes en las cachés L1 y L2 del
 procesador.
 
-\begin{lstlisting}[language=C, caption={Estructura de la API Ocupaca y Gestión de Arena}]
+\begin{lstlisting}[language=C, caption={Estructura de la API Opaca y Gestión de Arena}]
     // Definicion de la estructura polinomial opaca
     typedef struct {
         uint16_t *coeffs; // Puntero alineado a 32 bytes
