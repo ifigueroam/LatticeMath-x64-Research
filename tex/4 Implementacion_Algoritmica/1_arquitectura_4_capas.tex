@@ -11,7 +11,7 @@ Esta estructura permite desacoplar la lógica matemática de las restricciones f
 garantizando que cada optimización (ya sea algorítmica o de hardware) se integre sin comprometer la
 integridad de los resultados. A continuación, se detallan los componentes de este modelo.
 
-\subsubsection{Capa 1: Capa Aritmética (Arithmetic Tier)}
+\subsubsection{Capa 1: Capa Aritmética}
 
 La base del framework reside en la gestión eficiente de la aritmética modular. En esta capa, el objetivo
 primordial es la eliminación de la instrucción de división nativa (\texttt{div}), la cual presenta una
@@ -83,7 +83,7 @@ procesador.
     }
 \end{lstlisting}
 
-\subsubsection{Capa 4: Capa de Hardware (Hardware Tier)}
+\subsubsection{Capa 4: Capa de Hardware}
 
 Finalmente, la capa de hardware explota el paralelismo a nivel de datos (DLP) mediante el uso de
 instrucciones SIMD AVX2. Cada registro YMM de 256 bits se satura con 16 coeficientes de 16 bits,
