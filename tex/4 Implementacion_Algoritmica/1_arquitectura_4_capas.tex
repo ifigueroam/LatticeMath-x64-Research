@@ -55,7 +55,7 @@ Una de las innovaciones clave en la transición a una implementación de alto re
 la gestión dinámica de memoria (\texttt{malloc}/\texttt{free}) en favor de un \textit{Global Scratchpad
     Arena}. La recursión profunda de algoritmos como Toom-Cook-4 provocaría una fragmentación masiva de la pila
 y fallos de caché (cache misses) constantes.
-
+\newline
 El framework implementa una arena estática de 64 KB, alineada a 32 bytes para satisfacer las demandas de
 las instrucciones AVX2. Esta capa gestiona la memoria mediante un modelo LIFO (Last-In, First-Out),
 garantizando que los datos intermedios de la recursión permanezcan residentes en las cachés L1 y L2 del
