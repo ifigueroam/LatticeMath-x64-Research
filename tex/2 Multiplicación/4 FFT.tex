@@ -128,9 +128,9 @@ La operación mariposa de la Transformada Teórica de Números (NTT) es fundamen
 \item \textbf{Reducción de Costo Computacional}: Al implementarse con mariposas, reduce las operaciones modulares requeridas.
 \end{itemize}
 
-\subsubsection{Proceso de la FFT Inversa para Polinomios en Lattices}
+\subsubsection{Proceso de la NTT Inversa para Polinomios en Lattices}
 
-Dado un polinomio $c(x)$ obtenido después de realizar la multiplicación en el dominio de la frecuencia, los coeficientes de $c(x)$ se representan como $\hat{c}(k)$, que son las evaluaciones de $c(x)$ en las raíces $n$-ésimas de la unidad. La FFT inversa transforma estos coeficientes de vuelta al dominio del tiempo, es decir, al dominio de los polinomios.\\
+Dado un polinomio $c(x)$ obtenido después de realizar la multiplicación en el dominio de la frecuencia, los coeficientes de $c(x)$ se representan como $\hat{c}(k)$, que son las evaluaciones de $c(x)$ en las raíces $n$-ésimas de la unidad. La NTT inversa transforma estos coeficientes de vuelta al dominio del tiempo, es decir, al dominio de los polinomios.\\
 \newline
 Primero, sea $\omega$ una raíz primitiva $n$-ésima de la unidad en el anillo $\mathbb{Z}_q$, la cual por definición satisface las siguientes condiciones:
 \[
@@ -146,13 +146,13 @@ c_j = \frac{1}{n} \sum_{k=0}^{n-1} \hat{c}(k) \omega^{-jk} \pmod{q},
 Donde $j = 0, 1, \ldots, n-1$. Esta fórmula indica que cada coeficiente $c_j$ es una combinación lineal de los valores $\hat{c}(k)$, ponderados por las potencias correspondientes de $\omega^{-j}$.
 \\
 \newline
-El factor $\frac{1}{n}$ es necesario para normalizar el resultado, ya que la FFT convencional no incluye esta normalización. Este paso asegura que los coeficientes $c_j$ resultantes se ajusten correctamente a las restricciones del anillo $\mathbb{Z}_q$.
+El factor $\frac{1}{n}$ es necesario para normalizar el resultado, ya que la NTT convencional no incluye esta normalización. Este paso asegura que los coeficientes $c_j$ resultantes se ajusten correctamente a las restricciones del anillo $\mathbb{Z}_q$.
 \\
 \newline
-En términos de implementación, la FFT inversa es similar a la FFT directa, pero en lugar de realizar la transformada hacia adelante, se calcula la transformada hacia atrás. La complejidad computacional de la FFT inversa es igual a la de la FFT directa, es decir, $\mathcal{O}(n \log n)$, lo que permite una recuperación eficiente de los coeficientes del polinomio en el caso de multiplicación modular en un anillo de polinomios.
+En términos de implementación, la NTT inversa es similar a la NTT directa, pero en lugar de realizar la transformada hacia adelante, se calcula la transformada hacia atrás. La complejidad computacional de la NTT inversa es igual a la de la NTT directa, es decir, $\mathcal{O}(n \log n)$, lo que permite una recuperación eficiente de los coeficientes del polinomio en el caso de multiplicación modular en un anillo de polinomios.
 \\
 \newline
-Este proceso es esencial en la criptografía basada en lattices, donde la FFT inversa permite la reconstrucción rápida de los polinomios después de realizar operaciones en el dominio de la frecuencia, como la multiplicación de polinomios en el contexto de esquemas criptográficos como NTRU.
+Este proceso es esencial en la criptografía basada en lattices, donde la NTT inversa permite la reconstrucción rápida de los polinomios después de realizar operaciones en el dominio de la frecuencia, como la multiplicación de polinomios en el contexto de esquemas criptográficos como NTRU.
 \\
 \newpage
 Así el proceso completo se puede ver como muestra la figura \ref{fig:fft}.
