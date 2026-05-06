@@ -215,6 +215,7 @@ Utilizando aritmética de punto flotante de doble precisión (IEEE-754), el fram
 \paragraph{Justificación de la Estrategia en el Dominio Complejo:}
 El uso de esta estrategia se fundamenta en una restricción matemática estricta de la Transformada Teórica de Números (NTT). Para que la NTT esté definida nativamente sobre un anillo polinomial en $\mathbb{Z}_q$, es un requisito indispensable que exista una raíz primitiva $n$-ésima de la unidad, lo cual solo ocurre si $q \equiv 1 \pmod n$ (o $\pmod{2n}$ para convoluciones negacíclicas). En casos como el esquema original de Kyber ($n=1024, q=7681$), esta congruencia no se cumple ($7681 \not\equiv 1 \pmod{1024}$), lo que hace matemáticamente imposible aplicar una NTT nativa.
 \\
+\newline
 Para evadir este "muro de restricción", el framework mapea temporalmente los coeficientes enteros al dominio continuo de los números complejos ($\mathbb{C}$). En este dominio, las raíces de la unidad existen para cualquier valor arbitrario de $n$, definidas trigonométricamente por:
 
 \begin{equation}
