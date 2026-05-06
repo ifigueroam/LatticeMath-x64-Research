@@ -1,8 +1,9 @@
 \subsection{Arquitectura del Framework y el Modelo de 4 Capas}
 
 La implementación de algoritmos criptográficos sobre reticulados (lattices) exige una transición no trivial
-desde las abstracciones matemáticas de anillos polinomiales $R_q = \mathbb{Z}_q[x]/(x^n + 1)$ hacia
-estructuras de datos computacionales que maximicen el rendimiento en arquitecturas modernas x86\_64. Para
+desde las abstracciones matemáticas de anillos polinomiales $R_q = \mathbb{Z}_q[x]/(x^n + 1)$ \cite{peikert2016decade} hacia
+estructuras de datos computacionales
+ que maximicen el rendimiento en arquitecturas modernas x86\_64. Para
 abordar este desafío, el framework \textit{LatticeMath-x64} se ha diseñado siguiendo un modelo
 arquitectónico de cuatro capas (4-Tier Model), el cual segmenta las responsabilidades desde la aritmética
 de bajo nivel hasta la optimización de hardware.
@@ -99,6 +100,73 @@ el ruido provocado por el sistema operativo y el reordenamiento de instrucciones
 
 El flujo de un polinomio a través del framework puede describirse como una transición de estados donde la
 estructura matemática se "blinda" progresivamente para el hardware.
+
+\begin{figure}[htbp]
+    \centering
+    % Ajusta el ancho al de la línea de texto, manteniendo la proporción vertical
+    \resizebox{\linewidth}{!}{
+
+    \begin{figure}[ht!]
+        \centering
+        \begin{tikzpicture}[
+            node distance=1.2cm and 1.1cm,
+            % Estilos de nodos
+            state/.style={rectangle, draw=blue!70, fill=blue!5, rounded corners=4pt, thick, minimum width=2.6cm, minimum height=1.1cm, align=center, font=\small\bfseries},
+            math_node/.style={font=\footnotesize\itshape, align=center, text=black!70},
+            hw_node/.style={font=\scriptsize\ttfamily, align=center, text=black!80},
+            % Resaltado crítico para prefigurar Register Pressure
+            l1_highlight/.style={draw=red!80!black, fill=red!5, text=red!90!black, thick},
+            arrow/.style={-Stealth, thick, blue!70!black}
+        ]
+    
+        % Capa Central: Estados de Transición
+        \node[state] (s1) {Entrada};
+        \node[state, right=of s1] (s2) {Mapeo};
+        \node[state, right=of s2] (s3) {Transformación};
+        \node[state, right=of s3] (s4) {Ejecución SIMD};
+        \node[state, right=of s4] (s5) {Salida};
+    
+        % Conexiones del Pipeline
+        \draw[arrow] (s1) -- (s2);
+        \draw[arrow] (s2) -- (s3);
+        \draw[arrow] (s3) -- (s4);
+        \draw[arrow] (s4) -- (s5);
+    
+        % Capa Superior: Evolución Matemática (Lógica de Datos)
+        \node[math_node, above=0.4cm of s1] (m1) {Coeficientes\\RAW};
+        \node[math_node, above=0.4cm of s2] (m2) {Polinomio\\Estructurado};
+        \node[math_node, above=0.4cm of s3] (m3) {Descomposición\\NTT / Toom-Cook};
+        \node[math_node, above=0.4cm of s4] (m4) {Vectores\\Optimizados};
+        \node[math_node, above=0.4cm of s5] (m5) {Resultado\\Final};
+    
+        % Capa Inferior: Arquitectura Física (Restricciones de Hardware)
+        \node[hw_node, below=0.4cm of s1] (h1) {DRAM\\Desalineada};
+        \node[hw_node, below=0.4cm of s2] (h2) {Arena Global\\(32-byte Align)};
+        \node[hw_node, below=0.4cm of s3, l1_highlight] (h3) {Residente en\\Caché L1};
+        \node[hw_node, below=0.4cm of s4] (h4) {Registros YMM\\(Unidades AVX2)};
+        \node[hw_node, below=0.4cm of s5] (h5) {DRAM Usuario\\(Espacio de Memoria)};
+    
+        % Líneas de proyección vertical (opcionales para estética)
+        \draw[dotted, black!30] (m1) -- (s1) -- (h1);
+        \draw[dotted, black!30] (m2) -- (s2) -- (h2);
+        \draw[dotted, black!30] (m3) -- (s3) -- (h3);
+        \draw[dotted, black!30] (m4) -- (s4) -- (h4);
+        \draw[dotted, black!30] (m5) -- (s5) -- (h5);
+    
+        % Etiquetas de Eje
+        \node[left=0.6cm of m1, font=\scriptsize\bfseries, black!40, rotate=90] {MATEMÁTICA};
+        \node[left=0.6cm of h1, font=\scriptsize\bfseries, black!40, rotate=90] {HARDWARE};
+    
+        \end{tikzpicture}
+    
+    }
+    \caption{...}
+  \label{...}
+\end{figure}
+
+    \caption{Diagrama de transición de estados y flujo de dualidad en el framework \textit{LatticeMath-x64}. Se ilustra el blindaje progresivo del dato: desde la inestabilidad de la DRAM desalineada hasta la saturación de registros YMM. El resaltado en la Caché L1 señala el cuello de botella crítico de presión de registros que se analizará en secciones posteriores.}
+    \label{fig:transition_diagram}
+\end{figure}
 
 \begin{enumerate}
     \item \textbf{Estado de Entrada:} Los coeficientes residen en memoria DRAM sin alineación garantizada.
