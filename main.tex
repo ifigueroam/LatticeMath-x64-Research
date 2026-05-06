@@ -7,7 +7,7 @@
 \newdateformat{monthyeardate}{%
   \monthname[\THEMONTH], \THEYEAR}
 \addbibresource{bibliografia.bib}
-\raggedbottom
+\raggedbottom
 % --- Optimizacion Agresiva de Flotantes ---
 \renewcommand{\topfraction}{0.95}
 \renewcommand{\bottomfraction}{0.95}
@@ -34,7 +34,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 %
-{\Large \bf Análisis y evaluación de algoritmos de multiplicación eficiente para polinomios grandes usando máximos \\ niveles de seguridad\\
+{\Large \bf Optimización Microarquitectónica y Evaluación de Alto Rendimiento para Multiplicación Polinomial en Criptografía Post-Cuántica basada en Lattices\\
 ~~ \\
 ~~ \\
 }
@@ -64,12 +64,11 @@
 
 \newpage
 \section*{Resumen}
-Actualmente el estándar NIST aceptó 2 criptosistemas (referente a nuestro interés) basados en lattices, \textbf{Crystals-Kyber} y \textbf{Crystals-Delithium}. Estos dos criptosistemas se basan en un problema computacional complejo (dificil) conocido como \textbf{LWE} \emph{(learning with error)} donde la operación fundamental de estos algoritmos es la multiplicación rápida de polinomios, que en el estándar \textbf{NIST} \emph{(The National Institute of Standards and Technology)} publicado en 2025, por temas de eficiencia computacional, se definieron tres primos con niveles de seguridad de  512, 768 y 1024 bits donde sólo pervaleció el primer nivel, dejando fuera dos niveles de seguridad más altos. En esta tesis se desea implementar algoritmos para multiplicación rápida de polinomios para los mayores niveles de seguridad. Para ello se requiere tomar en consideración fundamentos matemáticos claves como \emph{teoría de reticulados} y \emph{técnicas de multiplicación eficiente}, entre éstas tenemos \textbf{Algoritmo de Karatsuba}, \textbf{Algoritmo de Toom-Cook} y \textbf{Algoritmo de Transformada Rápida de Föurier}.
+Este trabajo presenta el diseño y validación de \textit{LatticeMath-x64}, un framework optimizado para la multiplicación polinomial en anillos de gran escala ($n=1024$), fundamentales para los niveles de seguridad más exigentes de la era post-cuántica. A través de un modelo arquitectónico de cuatro capas, se documenta la transición desde complejidades cuadráticas $\mathcal{O}(n^2)$ hacia la frontera log-lineal mediante la implementación de la Transformada Teórica de Números (NTT) y el multiplicador \textit{Monomial Factor CRT}. Los resultados empíricos obtenidos sobre hardware \textit{bare-metal} demuestran que, mediante el uso estratégico de instrucciones vectoriales SSE4.2/AVX2 y una gestión de memoria alineada a 32 bytes (\textit{Global Arena}), es posible alcanzar latencias de apenas \textbf{565 kCyc}, logrando una aceleración de \textbf{11.93x} respecto a las implementaciones escalares tradicionales. Esta investigación concluye que el rendimiento de la criptografía basada en reticulados en hardware de consumo está limitado no por la aritmética, sino por la latencia física de las instrucciones de permutación de registros.
 
 
 \subsection*{Palabras Clave}
-Criptografía post-cuántica - Lattices - Algoritmo de Karatsuba - Algoritmo de Toom-Cook - Algoritmo de Transformada Rápida de Föurier  
-
+Criptografía Post-Cuántica (PQC), LWE, Multiplicación Polinomial, SIMD, AVX2, NTT, Monomial Factor CRT, Microarquitectura x86, Benchmarking Determinista.
 \newpage
 \section*{
     %dedicatoria
@@ -106,4 +105,5 @@ Agradecimientos...
 
 
 \end{document}
+ cument}
  
