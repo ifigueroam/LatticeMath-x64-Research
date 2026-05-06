@@ -71,7 +71,7 @@ La multiplicación de $a(x)$ y $b(x)$ se realiza siguiendo estos pasos:
     \]
 \end{enumerate}
 
-Para optimizar este proceso, la multiplicación se puede expresar en términos del dominio de la frecuencia utilizando la Transformada Discreta de Fourier (DFT). Sea $\omega$ la raíz $n$-ésima de la unidad en $\mathbb{Z}_q$, definida como $\omega = e^{2\pi i / n}$. Entonces:  
+Para optimizar este proceso, la multiplicación se puede expresar en términos del dominio de la frecuencia utilizando la Transformada Teórica de Números (NTT), que es análoga a la DFT pero opera sobre cuerpos finitos. Sea $\omega$ una raíz primitiva $n$-ésima de la unidad en $\mathbb{Z}_q$, definida matemáticamente de tal forma que cumple $\omega^n \equiv 1 \pmod q$ y $\omega^k \not\equiv 1 \pmod q$ para todo $k < n$. Entonces: 
 
 \begin{itemize}
     \item  Los polinomios $a(x)$ y $b(x)$ se evalúan en las raíces de la unidad:
