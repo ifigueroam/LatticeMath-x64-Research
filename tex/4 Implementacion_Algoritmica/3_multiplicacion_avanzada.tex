@@ -217,7 +217,9 @@ El uso de esta estrategia se fundamenta en una restricción matemática estricta
 
 Para evadir este "muro de restricción", el framework mapea temporalmente los coeficientes enteros al dominio continuo de los números complejos ($\mathbb{C}$). En este dominio, las raíces de la unidad existen para cualquier valor arbitrario de $n$, definidas trigonométricamente por:
 
-% --- Aquí va tu Ecuación 17 actual (W_N^k = ...) ---
+\begin{equation}
+    W_N^k = e^{-j\frac{2\pi k}{N}} = \cos\left(\frac{2\pi k}{N}\right) - j\sin\left(\frac{2\pi k}{N}\right)
+\end{equation}
 
 \paragraph{Análisis de Viabilidad y Cota de Error:}
 Una crítica común a la FFT compleja es la acumulación de error numérico y el manejo de coeficientes que superan el módulo $q$. Sin embargo, este diseño mitiga ambos problemas garantizando una convolución exacta en $\mathbb{Z}$ previa a la reducción:
@@ -226,7 +228,7 @@ Una crítica común a la FFT compleja es la acumulación de error numérico y el
     \item \textbf{Recuperación Determinista:} Dado que el error flotante acumulado de la transformada es órdenes de magnitud inferior al umbral de la unidad ($\sim 10^{-12}$), aplicar la función \texttt{round()} a la salida de la IFFT inversa recupera el producto polinomial exacto en $\mathbb{Z}[x]$ con una probabilidad de fallo nula.
 \end{itemize}
 
-Finalmente, sobre estos enteros recuperados de forma determinista, se aplica la reducción modular explícita $\pmod q$, retornando exitosamente al anillo algebraico $\mathbb{Z}_q[x]$.
+Finalmente, sobre estos enteros recuperados de forma determinista, se aplica la reducción modular explícita $\pmod q$, retornando exitosamente al anillo algebraico $\mathbb{Z}_q[x]$.  
 
 \paragraph{Arquitectura y Alineación de Hardware:}
 La implementación técnica se basa en un algoritmo de \textbf{Cooley-Tukey con Diezmo en el Tiempo (DIT)}. A diferencia de las implementaciones académicas recursivas, el framework utiliza una estructura iterativa con \textbf{Permutación de Reordenamiento de Bits (Bit-Reversal)} previa para maximizar la localidad de datos.
