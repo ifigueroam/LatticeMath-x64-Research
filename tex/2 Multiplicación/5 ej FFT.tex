@@ -5,7 +5,7 @@ a(x) = 3x^3 + 2x + 1 \quad \text{y} \quad b(x) = 2x^2 + 5x + 3
 \]
 
 \begin{enumerate}
-    \item \textbf{Paso 1: Configuración FFT}\\
+    \item \textbf{Paso 1: Configuración NTT}\\
         Parámetros:
         \begin{itemize}
         \item Grado $n=4$
@@ -14,7 +14,7 @@ a(x) = 3x^3 + 2x + 1 \quad \text{y} \quad b(x) = 2x^2 + 5x + 3
         \item Raíz inversa $\omega^{-1} = 9$ (pues $2 \times 9 \equiv 1 \mod 17$)
         \end{itemize}
         \newpage
-    \item \textbf{Paso 2: Transformada FFT}\\
+    \item \textbf{Paso 2: Transformada NTT}\\
         \newline
         Aplicamos FFT a ambos polinomios usando mariposas:
         
@@ -52,7 +52,7 @@ a(x) = 3x^3 + 2x + 1 \quad \text{y} \quad b(x) = 2x^2 + 5x + 3
         \text{FFT}(c) = \text{FFT}(a) \circ \text{FFT}(b) = [6\cdot10, 13\cdot8, 16\cdot11, 16\cdot14] = [9, 2, 6, 4]
         \]
 
-    \item \textbf{Paso 4: Transformada Inversa (IFFT)}\\
+    \item \textbf{Paso 4: Transformada Inversa (INTT)}\\
     Usando $\omega^{-1} = 9$:
     
         \[
