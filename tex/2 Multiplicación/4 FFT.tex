@@ -132,10 +132,9 @@ La operación mariposa de la Transformada Teórica de Números (NTT) es fundamen
 
 Dado un polinomio $c(x)$ obtenido después de realizar la multiplicación en el dominio de la frecuencia, los coeficientes de $c(x)$ se representan como $\hat{c}(k)$, que son las evaluaciones de $c(x)$ en las raíces $n$-ésimas de la unidad. La FFT inversa transforma estos coeficientes de vuelta al dominio del tiempo, es decir, al dominio de los polinomios.\\
 \newline
-Primero, sea $\omega$ la raíz primitiva $n$-ésima de la unidad en el campo $\mathbb{Z}_q$, tal que:
-\\
+Primero, sea $\omega$ una raíz primitiva $n$-ésima de la unidad en el anillo $\mathbb{Z}_q$, la cual por definición satisface las siguientes condiciones:
 \[
-\omega = e^{2\pi i / n}.
+\omega^n \equiv 1 \pmod q \quad \text{y} \quad \omega^k \not\equiv 1 \pmod q \quad \text{para } k < n.
 \]
 \\
 Las evaluaciones de $c(x)$ en el dominio de la frecuencia, denotadas por $\hat{c}(k)$, son los productos punto a punto de las evaluaciones de los polinomios $a(x)$ y $b(x)$ en las raíces de la unidad. Para recuperar los coeficientes originales $c_j$ del polinomio, se aplica la transformada inversa:
