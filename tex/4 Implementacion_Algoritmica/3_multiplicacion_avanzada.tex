@@ -79,6 +79,23 @@ Finalmente, el polinomio reconstruido es:
 \end{equation}
 Al requerir tres multiplicaciones recursivas en lugar de cuatro, la complejidad de la relación de recurrencia $T(n) = 3T(n/2) + \mathcal{O}(n)$ se resuelve matemáticamente como $\mathcal{O}(n^{\log_2 3}) \approx \mathcal{O}(n^{1.585})$.
 
+\paragraph{Justificación de la Estrategia en el Dominio Complejo:}
+El uso de esta estrategia se fundamenta en una restricción matemática estricta de la Transformada Teórica de Números (NTT). Para que la NTT esté definida nativamente sobre un anillo polinomial en $\mathbb{Z}_q$, es un requisito indispensable que exista una raíz primitiva $n$-ésima de la unidad, lo cual solo ocurre si $q \equiv 1 \pmod n$ (o $\pmod{2n}$ para convoluciones negacíclicas). En casos como el esquema original de Kyber ($n=1024, q=7681$), esta congruencia no se cumple ($7681 \not\equiv 1 \pmod{1024}$), lo que hace matemáticamente imposible aplicar una NTT nativa.
+
+Para evadir este "muro de restricción", el framework mapea temporalmente los coeficientes enteros al dominio continuo de los números complejos ($\mathbb{C}$). En este dominio, las raíces de la unidad existen para cualquier valor arbitrario de $n$, definidas trigonométricamente por:
+
+% --- Aquí va tu Ecuación 17 actual (W_N^k = ...) ---
+
+\paragraph{Análisis de Viabilidad y Cota de Error:}
+Una crítica común a la FFT compleja es la acumulación de error numérico y el manejo de coeficientes que superan el módulo $q$. Sin embargo, este diseño mitiga ambos problemas garantizando una convolución exacta en $\mathbb{Z}$ previa a la reducción:
+\begin{itemize}
+    \item \textbf{Cota de Precisión (Ausencia de Wraparound):} La FFT no aplica reducción modular en sus pasos intermedios, por lo que el coeficiente máximo resultante crece hasta $C_{max} = n \cdot q^2$. Para $n=1024$ y $q=7681$, $C_{max} \approx 6.04 \times 10^{10}$. Al utilizar aritmética de punto flotante de doble precisión (IEEE-754 de 64 bits), la mantisa de 53 bits permite representar enteros exactos hasta $2^{53} - 1 \approx 9.00 \times 10^{15}$. Al ser $C_{max} \ll 2^{53}$, la FFT absorbe el cálculo íntegro sin truncamiento numérico ni desbordamiento.
+    \item \textbf{Recuperación Determinista:} Dado que el error flotante acumulado de la transformada es órdenes de magnitud inferior al umbral de la unidad ($\sim 10^{-12}$), aplicar la función \texttt{round()} a la salida de la IFFT inversa recupera el producto polinomial exacto en $\mathbb{Z}[x]$ con una probabilidad de fallo nula.
+\end{itemize}
+
+Finalmente, sobre estos enteros recuperados de forma determinista, se aplica la reducción modular explícita $\pmod q$, retornando exitosamente al anillo algebraico $\mathbb{Z}_q[x]$.
+
+
 \paragraph{Arquitectura y Alineación de Hardware:}
 La implementación \texttt{02-karatsuba.c} aborda el "Overhead Recursivo" que históricamente ha penalizado este algoritmo. 
 \begin{enumerate}
@@ -190,7 +207,7 @@ static inline void toom_cook_interp_simd(T* c, T* r0, T* r1, T* rm1, T* r2, T* r
 \end{lstlisting}
 
 \paragraph{Análisis de Desempeño y Cuellos de Botella:}
-Toom-Cook-4 logró finalmente batir a Karatsuba para el caso de seguridad post-cuántica $n=1024$, alcanzando un tiempo aproximado de $\sim 970$ a $\sim 680$ kilociclos (según los refinamientos SIMD y la Transposición de Lotes de la Fase 8). No obstante, el overhead espacial es considerable: manejar 7 llamadas recursivas con 7 puntos exige saturar las memorias caché L1 y empuja el límite arquitectónico a la L2. El límite teórico de los algoritmos basados en interpolación ha sido alcanzado, exigiendo matemáticamente el abandono de la convolución discreta entera en favor del dominio de la frecuencia mediante algoritmos isomórficos (NTT).
+Toom-Cook-4 logró finalmente batir a Karatsuba para el caso de seguridad post-cuántica $n=1024$, alcanzando un tiempo aproximado de $\sim 970$ a $\sim 680$ kilociclos (según los refinamientos SIMD y la Transposición de Lotes de la Fase 8). No obstante, el overhead espacial es considerable: manejar 7 llamadas recursivas con 7 puntos exige saturar las memorias caché L1 y empuja el límite arquitectónico a la L2. El límite teórico de los algoritmos basados en interpolación ha sido alcanzado, exigiendo matemáticamente el abandono de la convolución discreta entera en favor del dominio de la frecuencia mediante algoritmos isomórficos (NTT) \cite{mera2020toom, bodrato2007optimal}.
 
 \subsubsection{Transformada Teórica de Números y FFT en el Dominio Complejo}
 
