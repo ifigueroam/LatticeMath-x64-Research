@@ -4,17 +4,7 @@
 \tableofcontents
 \endgroup
 %%%%%%%%%%%%%%%%%%%%%%%%%
-\begingroup
-\let\clearpage\relax
-\listoffigures
-\endgroup
-%%%%%%%%%%%%%%%%%%%%%%%%%
-\begingroup
-\let\clearpage\relax
-\listoftables
-\endgroup
-%%%%%%%%%%%%%%%%%%%%%%%%%
-%
+
 \newpage
 
 %----------------------MARCO TEORICO---------------------
@@ -39,6 +29,7 @@ A continuación se describen los objetivos de este proyecto.\\
     - Algoritmo SchoolBook\\
     - Algoritmo de Karatsuba\\
     - Algoritmo Toom-cook\\
+    - Algoritmo NTT\\
     - Algoritmo NTT\\
     \\
     
@@ -114,27 +105,34 @@ A continuación se describen los objetivos de este proyecto.\\
     \input{tex/4 Implementacion_Algoritmica/3_multiplicacion_avanzada}
 
 \section{Optimizaciones a nivel de Hardware}
+    \input{tex/5 Optimizacion_Hardware/intro}
 
+    \input{tex/5 Optimizacion_Hardware/1_simd_avx2}
 
-    \subsection{Fase 1, Reducción de Barret}
-    
-    \subsection{Fase 2, Salto algorítmico para NTT}    
-    
-    \subsection{Fase 3, Vectorización SMID (AVX2)}
-    
-    \subsection{Fase 4, Arquitectura de Memoria (Global Arena)}
-    
-    \subsection{Fase 5, API}
-    
-    
+    \input{tex/5 Optimizacion_Hardware/2_arquitectura_memoria}
 
+    \input{tex/5 Optimizacion_Hardware/3_nivel_instruccion}
+
+    \input{tex/5 Optimizacion_Hardware/4_api_framework}
+    
+\newpage
 \section{Pruebas y Resultados}
-    
-    \subsection{Benchmarking}
-    
-    \subsection{Comparativas y resultados}
+    \input{tex/6 Benchmarking_Resultados/1_metodologia_shield}
+    \input{tex/6 Benchmarking_Resultados/2_resultados_comparativos}
+    \input{tex/6 Benchmarking_Resultados/3_analisis_cuellos_botella}
+    \input{tex/6 Benchmarking_Resultados/4_conclusion_framework}
 
-    \subsection{Conclusión}
+\newpage
+\begingroup
+\let\clearpage\relax
+\listoffigures
+\endgroup
+
+\newpage
+\begingroup
+\let\clearpage\relax
+\listoftables
+\endgroup
 
 \begin{comment}
 %--------------------------------------------------------
