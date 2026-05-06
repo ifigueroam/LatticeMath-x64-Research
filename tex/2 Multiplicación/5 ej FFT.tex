@@ -44,12 +44,12 @@ a(x) = 3x^3 + 2x + 1 \quad \text{y} \quad b(x) = 2x^2 + 5x + 3
         
         Transformación de $b(x)$:
         \[
-        \text{FFT}(b) = \text{FFT}([3, 5, 2, 0]) = [10, 8, 11, 14]
+        \text{NTT}(b) = \text{NTT}([3, 5, 2, 0]) = [10, 8, 11, 14]
         \]
 
     \item \textbf{Paso 3: Multiplicación Punto a Punto}
         \[
-        \text{FFT}(c) = \text{FFT}(a) \circ \text{FFT}(b) = [6\cdot10, 13\cdot8, 16\cdot11, 16\cdot14] = [9, 2, 6, 4]
+        \text{NTT}(c) = \text{NTT}(a) \circ \text{NTT}(b) = [6\cdot10, 13\cdot8, 16\cdot11, 16\cdot14] = [9, 2, 6, 4]
         \]
 
     \item \textbf{Paso 4: Transformada Inversa (INTT)}\\
@@ -57,7 +57,7 @@ a(x) = 3x^3 + 2x + 1 \quad \text{y} \quad b(x) = 2x^2 + 5x + 3
     
         \[
         \begin{aligned}
-        \text{IFFT}([9, 2, 6, 4]) & \\
+        \text{INTT}([9, 2, 6, 4]) & \\
         \text{Nivel 1:} & \begin{cases}
         [9, 6] \rightarrow \frac{1}{2}[(9+6), (9-6)\cdot9] = [8, 14] \\
         [2, 4] \rightarrow \frac{1}{2}[(2+4), (2-4)\cdot9] = [3, 1]
@@ -86,7 +86,7 @@ Verificando con el método clásico de multiplicación, tenemos:
 &= 6(-x) + 15(-1) + 13x^3 + 12x^2 + 11x + 3 \\
 &= 13x^3 + 12x^2 + 5x - 12 \\
 &\equiv 13x^3 + 12x^2 + 5x + 5 \mod 17 \\
-&\text{Corrección: } \frac{1}{4} \equiv 13 \mod 17 \text{ (factor IFFT)} \\
+&\text{Corrección: } \frac{1}{4} \equiv 13 \mod 17 \text{ (factor INTT)} \\
 &13 \times [6,4,8,15] = [10, 1, 16, 12] \\
 &\equiv 10x^3 + x^2 + 16x + 12 \mod 17
 \end{aligned}
