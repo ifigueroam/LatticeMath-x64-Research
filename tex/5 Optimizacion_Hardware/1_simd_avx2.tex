@@ -1,0 +1,41 @@
+\subsection{Arquitectura SIMD y Extensiones AVX2}
+
+La piedra angular de la eficiencia en nuestro framework es el aprovechamiento del paralelismo a nivel de datos (Data-Level Parallelism, DLP). Para lograrlo, la arquitectura de software se alinea con el paradigma SIMD dentro de la taxonomía de Flynn.
+
+\subsubsection{Taxonomía SIMD y Criptografía de Lattices}
+
+Dentro de la taxonomía de Flynn, el modelo \textbf{SIMD (Single Instruction, Multiple Data)} define arquitecturas capaces de aplicar una única operación lógica o aritmética sobre múltiples elementos de datos de forma simultánea. En el contexto de la criptografía basada en reticulados, este paradigma no es solo una opción, sino una necesidad arquitectónica.
+
+Los anillos polinomiales $R_q = \mathbb{Z}_q[x]/(f(x))$ presentan una característica fundamental: la independencia de datos. En operaciones críticas como la suma de polinomios, el producto de Hadamard en el dominio NTT o las fases de evaluación en Toom-Cook, los cálculos sobre el coeficiente $a_i$ no dependen de los resultados del coeficiente $a_{i+1}$. Esta estructura algebraica es el candidato ideal para el paralelismo masivo, permitiendo que un solo núcleo de ejecución procese vectores completos de coeficientes en lugar de escalares aislados.
+
+\subsubsection{La Revolución AVX2 y Anatomía de los Registros YMM}
+
+El framework \textit{LatticeMath-x64} se ha diseñado específicamente para explotar las extensiones \textbf{Advanced Vector Extensions 2 (AVX2)} de Intel y AMD. Históricamente, la evolución desde las extensiones SSE (Streaming SIMD Extensions) de 128 bits hacia AVX (256 bits) permitió duplicar el \textit{throughput} teórico de las operaciones aritméticas. Sin embargo, fue AVX2 la que introdujo soporte completo para operaciones enteras de 256 bits, hito fundamental para la aritmética modular de PQC.
+
+\paragraph{Capacidad y Partición de los Registros YMM:}
+La arquitectura x86\_64 bajo AVX2 proporciona un archivo de 16 registros vectoriales denominados \textbf{YMM0} a \textbf{YMM15}. Cada registro posee una anchura física de 256 bits. Dado que el framework opera nativamente sobre coeficientes de 16 bits (tipos \texttt{uint16\_t} e \texttt{int16\_t}), la partición de un registro YMM se modela matemáticamente como un vector de dimensión 16:
+
+\begin{equation}
+ V_{YMM} = [c_0, c_1, c_2, \dots, c_{15}] \in \mathbb{Z}_q^{16}
+\end{equation}
+
+Donde la capacidad total se deriva de la relación:
+\begin{equation}
+ \text{Capacidad} = \frac{\text{Ancho de Registro}}{\text{Ancho de Coeficiente}} = \frac{256 \text{ bits}}{16 \text{ bits}} = 16 \text{ elementos/ciclo}
+\end{equation}
+
+Esta densidad permite que una sola instrucción de suma vectorial (\texttt{vpaddw}) o multiplicación vectorial (\texttt{vpmullw}) realice en un ciclo de reloj lo que una ALU escalar ejecutaría en 16 iteraciones de bucle, logrando una aceleración teórica de 16x en la densidad computacional.
+
+\subsubsection{Estrategia de Vectorización: Vertical vs. Horizontal}
+
+Una decisión arquitectónica crítica en el diseño del framework fue la adopción estricta de la \textbf{Vectorización Vertical} sobre la Horizontal. Esta elección define cómo se estructuran los flujos de datos en el archivo de registros.
+
+\begin{itemize}
+ \item \textbf{Vectorización Horizontal:} Implica realizar reducciones o sumas dentro del mismo registro (ej. sumar todos los coeficientes de \texttt{YMM0}). Esta técnica requiere instrucciones de permutación (\textit{shuffles} y \textit{swizzling}) que introducen latencias elevadas en el \textit{pipeline} y rompen la regularidad del flujo de datos.
+ \item \textbf{Vectorización Vertical (Filosofía LatticeMath-x64):} Las operaciones se realizan entre carriles (\textit{lanes}) paralelos de registros distintos. Por ejemplo, la suma de dos polinomios $C = A + B$ se ejecuta cargando 16 coeficientes de $A$ en \texttt{YMM0}, 16 de $B$ en \texttt{YMM1}, y produciendo el resultado en \texttt{YMM2} mediante una operación de un solo paso:
+ \begin{equation}
+ \text{YMM}_2[i] = \text{YMM}_0[i] + \text{YMM}_1[i] \quad \text{for } i \in \{0, \dots, 15\}
+ \end{equation}
+\end{itemize}
+
+Esta estrategia maximiza el ancho de banda del procesador y simplifica el \textit{instruction scheduling}, permitiendo que las unidades de ejecución operen a su máximo \textit{throughput} teórico, eliminando el desperdicio de ciclos en la reorganización de datos dentro del registro.

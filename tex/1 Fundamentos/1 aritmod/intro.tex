@@ -1,7 +1,7 @@
 
 
 La aritmética modular es una rama fundamental de la teoría de números y desempeña un papel crucial en muchos algoritmos criptográficos. Este campo se centra en el estudio de congruencias y operaciones en clases de equivalencia de enteros \cite{stewart1995concepts}. A continuación, se presentan los conceptos básicos y las operaciones necesarias para entender la criptografía.\\
-\newline
+\newpage
 Primeramente debemos definir lo que es una congruencia. Dados dos enteros \(a\) y \(b\), y un entero positivo \(n\), decimos que \(a\) es congruente con \(b\) módulo \(n\) si \(a - b\) es un múltiplo de \(n\). Esto se denota como:
 \[
 a \equiv b \pmod{n}
@@ -16,19 +16,19 @@ a = b + kn
 Las operaciones modulares más básicas incluyen la suma, la multiplicación y la exponenciación, que se realizan de la siguiente manera \cite{karloff2023modular}:
 
 \begin{itemize}
-    \item La suma de dos números \(a\) y \(b\) módulo \(n\) es el resto de la suma de \(a\) y \(b\) dividido por \(n\):
-    \[
-    (a + b) \mod n = r \quad \text{donde} \quad r \equiv (a + b) \pmod{n}
-    \]
-    \item De manera similar, la multiplicación de dos números \(a\) y \(b\) módulo \(n\) es el resto del producto de \(a\) y \(b\) dividido por \(n\):
-    \[
-    (a \cdot b) \mod n = r \quad \text{donde} \quad r \equiv (a \cdot b) \pmod{n}
-    \]
-    \item Finalmente, la exponenciación modular implica elevar un número \(a\) a la potencia \(b\) y tomar el resultado módulo \(n\):
-    \[
-    a^b \pmod{n}
-    \]
-    Esta operación es fundamental en muchos algoritmos criptográficos, como RSA.
+ \item La suma de dos números \(a\) y \(b\) módulo \(n\) es el resto de la suma de \(a\) y \(b\) dividido por \(n\):
+ \[
+ (a + b) \mod n = r \quad \text{donde} \quad r \equiv (a + b) \pmod{n}
+ \]
+ \item De manera similar, la multiplicación de dos números \(a\) y \(b\) módulo \(n\) es el resto del producto de \(a\) y \(b\) dividido por \(n\):
+ \[
+ (a \cdot b) \mod n = r \quad \text{donde} \quad r \equiv (a \cdot b) \pmod{n}
+ \]
+ \item Finalmente, la exponenciación modular implica elevar un número \(a\) a la potencia \(b\) y tomar el resultado módulo \(n\):
+ \[
+ a^b \pmod{n}
+ \]
+ Esta operación es fundamental en muchos algoritmos criptográficos, como RSA.
 \end{itemize}
 
 \subsubsection{Inverso Multiplicativo Modular}
@@ -71,10 +71,10 @@ a^{\phi(n)} \equiv 1 \pmod{n}
 \newline
 donde \( \phi(n) \) es la función $\phi$ de Euler \cite{long1972elementary}, que cuenta la cantidad de enteros positivos menores que \( n \) y coprimos con \( n \).\\
 \newline
-El teorema de Euler se puede demostrar utilizando conceptos de la teoría de grupos: las clases residuales módulo \( n \) que son coprimas con \( n \) forman un grupo bajo la multiplicación. El orden de este grupo es \(\phi(n)\). El teorema de Lagrange establece que el orden de cualquier subgrupo de un grupo finito divide el orden del grupo entero, en este caso \(\varphi(n)\). Si \(a\) es un número cualquiera que es coprimo con \(n\), entonces \(a\) pertenece a una de estas clases residuales, y sus potencias \(a\), \(a^2\), \(\ldots\), \(a^k\) módulo \(n\) forman un subgrupo del grupo de clases residuales, con \(a^k \equiv 1 \pmod{n}\). El teorema de Lagrange dice que \(k\) debe dividir \(\varphi(n)\), es decir, existe un entero \(M\) tal que \(kM = \varphi(n)\). Esto implica entonces que:
+El teorema de Euler se puede demostrar utilizando conceptos de la teoría de grupos: las clases residuales módulo \( n \) que son coprimas con \( n \) forman un grupo bajo la multiplicación. El orden de este grupo es \(\phi(n)\). El teorema de Lagrange establece que el orden de cualquier subgrupo de un grupo finito divide el orden del grupo entero, en este caso \(\phi(n)\). Si \(a\) es un número cualquiera que es coprimo con \(n\), entonces \(a\) pertenece a una de estas clases residuales, y sus potencias \(a\), \(a^2\), \(\ldots\), \(a^k\) módulo \(n\) forman un subgrupo del grupo de clases residuales, con \(a^k \equiv 1 \pmod{n}\). El teorema de Lagrange dice que \(k\) debe dividir \(\phi(n)\), es decir, existe un entero \(M\) tal que \(kM = \phi(n)\). Esto implica entonces que:
 
 \[
-a^{\varphi(n)} = a^{kM} = (a^k)^M \equiv 1^M = 1 \pmod{n}
+a^{\phi(n)} = a^{kM} = (a^k)^M \equiv 1^M = 1 \pmod{n}
 \]
 \newline
 El teorema de Euler es la base del criptosistema RSA, que se utiliza ampliamente en las comunicaciones en Internet. En este criptosistema, el teorema de Euler se aplica cuando \(n\) es el producto de dos números primos grandes, y la seguridad del sistema se basa en la dificultad de factorizar dicho entero.

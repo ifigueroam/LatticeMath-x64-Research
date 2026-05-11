@@ -1,0 +1,24 @@
+\subsection{Fase 4: Despacho Dinámico e Integración de la API}
+
+La implementación de optimizaciones de bajo nivel para arquitecturas AVX2 presenta un dilema crítico de portabilidad: un binario compilado con instrucciones vectoriales estrictas colapsará instantáneamente con un error de "Instrucción Ilegal" (\textit{SIGILL}) si se ejecuta en un procesador que carece de dichas extensiones. En esta fase final del desarrollo, se documenta el motor de orquestación de \textit{LatticeMath-x64}, encargado de abstraer la complejidad del hardware y exponer una interfaz simplificada al usuario final.
+
+\subsubsection{Detección en Tiempo de Ejecución (Runtime Dispatch)}
+
+Para garantizar que el framework sea robusto y portable entre generaciones de procesadores x86\_64, no dependemos exclusivamente de las banderas del compilador (como \texttt{-mavx2}). En su lugar, el framework implementa un mecanismo de \textbf{Despacho Dinámico}. Durante la etapa de inicialización (\textit{constructor initialization}), el sistema ejecuta un pre-análisis del hardware mediante la instrucción de serialización \texttt{cpuid}.
+
+A través de esta interpelación directa al silicio, el framework verifica los bits de capacidad en los registros \texttt{EBX} y \texttt{ECX}, confirmando no solo la existencia de las unidades AVX2, sino también el soporte del sistema operativo para guardar y restaurar el contexto de los registros YMM de 256 bits. Este proceso garantiza que el framework solo active sus rutas de código vectorizadas cuando el entorno de ejecución es 100\% compatible.
+
+\subsubsection{Mecanismo de Fallback Seguro y Enrutamiento}
+
+Una vez determinada la topología del hardware, el framework utiliza una arquitectura basada en punteros de función para el enrutamiento inteligente de las primitivas criptográficas. Este diseño permite un \textbf{Fallback Transparente}:
+
+\begin{itemize}
+ \item \textbf{Ruta Vectorial (Capítulo 5):} Si la CPU soporta AVX2, los punteros se dirigen a los kernels documentados en este capítulo, aprovechando la vectorización vertical y la aritmética modular de un solo ciclo.
+ \item \textbf{Ruta Escalar (Capítulo 4):} Si el hardware es antiguo o carece de soporte SIMD compatible, el sistema redirecciona el flujo hacia las implementaciones escalares de alta fidelidad. Este mecanismo asegura que la integridad matemática de la multiplicación de polinomios se mantenga inalterada, sacrificando solo el rendimiento temporal en favor de la estabilidad.
+\end{itemize}
+
+\subsubsection{Transparencia de la API y el Modelo de 4 Capas}
+
+La culminación de este esfuerzo arquitectónico es la total transparencia para el desarrollador. El usuario final de la librería simplemente invoca una función genérica, como \texttt{polymul\_ntt()}, sin necesidad de gestionar manualmente la alineación de 32 bytes de la \textit{Arena Global}, ni de inyectar directivas de \textit{prefetching}.
+
+Este diseño cumple estrictamente con el \textbf{Modelo de 4 Capas} planteado al inicio de esta tesis: la complejidad de los carriles SIMD y el cruce de registros YMM queda sepultada bajo la Capa de Hardware, permitiendo que las capas superiores (Algorítmica y Aritmética) operen de forma agnóstica. Con esta integración, \textit{LatticeMath-x64} se consolida no solo como una colección de optimizaciones aisladas, sino como un motor criptográfico industrial capaz de alcanzar el límite físico de cualquier arquitectura contemporánea.

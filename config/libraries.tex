@@ -15,6 +15,9 @@
 \usepackage{scrextend}
 \usepackage{lipsum}
 \usepackage{tikz}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
 \usetikzlibrary{positioning, arrows.meta}
 \usepackage{url}
 \usepackage{rotating}
@@ -36,6 +39,7 @@
 \usepackage{mathrsfs}
 \setmainfont{Arial}
 \usepackage{csquotes}
+\usepackage{seqsplit}
 %\usepackage{biblatex}
 %\usepackage[style=ieee]{biblatex}
 \usepackage[backend=biber,style=alphabetic,sorting=ynt]{biblatex}
@@ -44,25 +48,25 @@
 \captionsetup[figure]{name=Figura}
 
 \geometry{
-    letterpaper,
-    left=2cm,
-    top=2cm,
-    right=2cm,
-       bottom=2cm
+ letterpaper,
+ left=2cm,
+ top=2cm,
+ right=2cm,
+ bottom=2cm
 }
 \usepackage{titlesec}
 
 \defbibfilter{articulos}{
-    type=article or type=inproceedings
+ type=article or type=inproceedings
 }
 \defbibfilter{libros}{
-    type=book or type=inbook
+ type=book or type=inbook
 }
 \defbibfilter{tesis}{
-    type=phdthesis or type=incollection or type=techreport
+ type=phdthesis or type=incollection or type=techreport
 }
 \defbibfilter{miscelaneos}{
-    type=misc or type=online
+ type=misc or type=online
 }
 
 
@@ -71,27 +75,27 @@
 \usepackage{xcolor}
 
 \lstset{
-    language=C,
-    basicstyle=\ttfamily\small,
-    keywordstyle=\color{blue},
-    stringstyle=\color{red},
-    commentstyle=\color{green!60!black},
-    numbers=left,
-    numberstyle=\tiny,
-    numbersep=5pt,
-    frame=single,
-    breaklines=true,
-    breakatwhitespace=true,
-    captionpos=b,
-    showstringspaces=false
+ language=C,
+ basicstyle=\ttfamily\small,
+ keywordstyle=\color{blue},
+ stringstyle=\color{red},
+ commentstyle=\color{green!60!black},
+ numbers=left,
+ numberstyle=\tiny,
+ numbersep=5pt,
+ frame=single,
+ breaklines=true,
+ breakatwhitespace=true,
+ captionpos=b,
+ showstringspaces=false
 }
 
 \setlength{\headheight}{15pt}
 \pagestyle{myheadings}
 \fancypagestyle{plain}{ %
 
-  \fancyhf{} % remove everything
-  \renewcommand{\headrulewidth}{0pt} % remove lines as well
-  \renewcommand{\footrulewidth}{0pt}
-  \rhead{\fancyplain{}{\thepage}}
+ \fancyhf{} % remove everything
+ \renewcommand{\headrulewidth}{0pt} % remove lines as well
+ \renewcommand{\footrulewidth}{0pt}
+ \rhead{\fancyplain{}{\thepage}}
 }

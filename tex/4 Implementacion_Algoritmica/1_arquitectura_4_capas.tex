@@ -7,7 +7,8 @@ estructuras de datos computacionales
 abordar este desafío, el framework \textit{LatticeMath-x64} se ha diseñado siguiendo un modelo
 arquitectónico de cuatro capas (4-Tier Model), el cual segmenta las responsabilidades desde la aritmética
 de bajo nivel hasta la optimización de hardware.
-
+\\
+\newline
 Esta estructura permite desacoplar la lógica matemática de las restricciones físicas del procesador,
 garantizando que cada optimización (ya sea algorítmica o de hardware) se integre sin comprometer la
 integridad de los resultados. A continuación, se detallan los componentes de este modelo.
@@ -21,14 +22,14 @@ modelo matemático hacia el motor computacional se logra mediante la implementac
 críticas:
 
 \begin{itemize}
-    \item \textbf{Reducción de Barrett:} Utilizada para transformar la operación de módulo en una secuencia
-    de multiplicaciones y desplazamientos de bits (shifts). Mediante el pre-cálculo de un recíproco de punto
-    fijo para el primo $q$, se estima el cociente y se obtiene el residuo con una latencia de apenas $\sim 3$ ciclos.
-    \item \textbf{Aritmética de Montgomery:} Implementada específicamente para optimizar la compatibilidad
-    con el estándar \textit{Crystals-Kyber}. A diferencia de Barrett, Montgomery reduce la presión sobre los
-    registros al operar en un dominio transformado, permitiendo que las multiplicaciones de mariposa
-    (butterflies) en la NTT operen con una eficiencia superior en un 38\% al evitar los cuellos de botella de
-    los registros de palabra alta.
+ \item \textbf{Reducción de Barrett:} Utilizada para transformar la operación de módulo en una secuencia
+ de multiplicaciones y desplazamientos de bits (shifts). Mediante el pre-cálculo de un recíproco de punto
+ fijo para el primo $q$, se estima el cociente y se obtiene el residuo con una latencia de apenas $\sim 3$ ciclos.
+ \item \textbf{Aritmética de Montgomery:} Implementada específicamente para optimizar la compatibilidad
+ con el estándar \textit{Crystals-Kyber}. A diferencia de Barrett, Montgomery reduce la presión sobre los
+ registros al operar en un dominio transformado, permitiendo que las multiplicaciones de mariposa
+ (butterflies) en la NTT operen con una eficiencia superior en un 38\% al evitar los cuellos de botella de
+ los registros de palabra alta.
 \end{itemize}
 
 \subsubsection{Capa 2: Capa Algorítmica}
@@ -39,50 +40,50 @@ $n$ y el nivel de seguridad requerido. La evolución de esta capa ha seguido una
 complejidad cuadrática $O(n^2)$ hasta la cuasi-lineal $O(n \log n)$:
 
 \begin{enumerate}
-    \item \textbf{Multiplicadores de Dominio Entero:} Incluye \textit{Schoolbook} (referencia),
-    \textit{Karatsuba} ($O(n^{1.58})$) y \textit{Toom-Cook-4} ($O(n^{1.40})$). Este último utiliza una
-    partición de 4 vías con una matriz de interpolación de 7 puntos, optimizada para ocultar el costo de la
-    interpolación mediante vectorización.
-    \item \textbf{Transformadas Teóricas de Números (NTT):} El núcleo del rendimiento para $n \ge 256$.
-    Implementa mariposas de Cooley-Tukey en un árbol de recursión simétrico.
-    \item \textbf{Estrategias Híbridas (Monomial CRT):} Para casos donde el campo $\mathbb{Z}_q$ no posee
-    raíces enésimas de la unidad (como ocurre con $q=7681$ y $n=1024$), se emplea una descomposición de
-    Good-Thomas que mapea el producto polinomial a múltiples dominios coprimos.
+ \item \textbf{Multiplicadores de Dominio Entero:} Incluye \textit{Schoolbook} (referencia),
+ \textit{Karatsuba} ($\mathcal{O}(n^{1.58})$) y \textit{Toom-Cook-4} ($\mathcal{O}(n^{1.40})$). Este último utiliza una
+ partición de 4 vías con una matriz de interpolación de 7 puntos, optimizada para ocultar el costo de la
+ interpolación mediante vectorización.
+ \item \textbf{Transformadas Teóricas de Números (NTT):} El núcleo del rendimiento para $n \ge 256$.
+ Implementa mariposas de Cooley-Tukey en un árbol de recursión simétrico.
+ \item \textbf{Estrategias Híbridas (Monomial CRT):} Para casos donde el campo $\mathbb{Z}_q$ no posee
+ raíces enésimas de la unidad (como ocurre con $q=7681$ y $n=1024$), se emplea una descomposición de
+ Good-Thomas que mapea el producto polinomial a múltiples dominios coprimos.
 \end{enumerate}
 
 \subsubsection{Capa 3: Capa de Caché}
 
 Una de las innovaciones clave en la transición a una implementación de alto rendimiento es el abandono de
 la gestión dinámica de memoria (\texttt{malloc}/\texttt{free}) en favor de un \textit{Global Scratchpad
-    Arena}. La recursión profunda de algoritmos como Toom-Cook-4 provocaría una fragmentación masiva de la pila
+ Arena}. La recursión profunda de algoritmos como Toom-Cook-4 provocaría una fragmentación masiva de la pila
 y fallos de caché (cache misses) constantes.
 \newline
 El framework implementa una arena estática de 64 KB, alineada a 32 bytes para satisfacer las demandas de
 las instrucciones AVX2. Esta capa gestiona la memoria mediante un modelo LIFO (Last-In, First-Out),
 garantizando que los datos intermedios de la recursión permanezcan residentes en las cachés L1 y L2 del
 procesador.
-
+\\
 \begin{lstlisting}[float=!htbp, language=C, caption={Estructura de la API Opaca y Gestión de Arena}]
-    // Definicion de la estructura polinomial opaca
-    typedef struct {
-        uint16_t *coeffs; // Puntero alineado a 32 bytes
-        uint32_t degree;  // Grado n
-        uint16_t q;       // Modulo primo
-    } Poly;
-    
-    // Gestion de la Arena Global para evitar cache thrashing
-    static uint8_t global_arena[64 * 1024];
-    
-    static size_t arena_ptr = 0;
-    
-    void* arena_alloc(size_t size) {
-        size_t aligned_size = (size + 31) & ~31;
-        if (arena_ptr + aligned_size > sizeof(global_arena))
-        return NULL; // Overflow preventivo
-        void* ptr = &global_arena[arena_ptr];
-        arena_ptr += aligned_size;
-        return ptr;
-    }
+ // Definicion de la estructura polinomial opaca
+ typedef struct {
+ uint16_t *coeffs; // Puntero alineado a 32 bytes
+ uint32_t degree; // Grado n
+ uint16_t q; // Modulo primo
+ } Poly;
+ 
+ // Gestion de la Arena Global para evitar cache thrashing
+ static uint8_t global_arena[64 * 1024];
+ 
+ static size_t arena_ptr = 0;
+ 
+ void* arena_alloc(size_t size) {
+ size_t aligned_size = (size + 31) & ~31;
+ if (arena_ptr + aligned_size > sizeof(global_arena))
+ return NULL; // Overflow preventivo
+ void* ptr = &global_arena[arena_ptr];
+ arena_ptr += aligned_size;
+ return ptr;
+ }
 \end{lstlisting}
 
 \subsubsection{Capa 4: Capa de Hardware}
@@ -90,7 +91,8 @@ procesador.
 Finalmente, la capa de hardware explota el paralelismo a nivel de datos (DLP) mediante el uso de
 instrucciones SIMD AVX2. Cada registro YMM de 256 bits se satura con 16 coeficientes de 16 bits,
 permitiendo que las operaciones de suma modular y multiplicación se ejecuten en paralelo.
-
+\\
+\newline
 Un avance técnico significativo en esta capa es el uso de un \textit{Benchmark Shield} de grado de
 laboratorio. Para garantizar la reproducibilidad de los resultados, el framework utiliza instrucciones de
 barrera (\texttt{rdtscp} y \texttt{cpuid}) y afinidad de núcleos (\texttt{sched\_setaffinity}), eliminando
@@ -100,71 +102,71 @@ el ruido provocado por el sistema operativo y el reordenamiento de instrucciones
 El flujo de un polinomio a través del framework puede describirse como una transición de estados donde la estructura matemática se "blinda" progresivamente para el hardware.
 
 \begin{figure}[ht!]
-    \centering
-    \resizebox{\linewidth}{!}{
-    \begin{tikzpicture}[
-        node distance=1.2cm and 1.1cm,
-        state/.style={rectangle, draw=blue!70, fill=blue!5, rounded corners=4pt, thick, minimum width=2.6cm, minimum height=1.1cm, align=center, font=\small\bfseries},
-        math_node/.style={font=\footnotesize\itshape, align=center, text=black!70},
-        hw_node/.style={font=\scriptsize\ttfamily, align=center, text=black!80},
-        l1_highlight/.style={draw=red!80!black, fill=red!5, text=red!90!black, thick},
-        arrow/.style={-Stealth, thick, blue!70!black}
-    ]
+ \centering
+ \resizebox{\linewidth}{!}{
+ \begin{tikzpicture}[
+ node distance=1.2cm and 1.1cm,
+ state/.style={rectangle, draw=blue!70, fill=blue!5, rounded corners=4pt, thick, minimum width=2.6cm, minimum height=1.1cm, align=center, font=\small\bfseries},
+ math_node/.style={font=\footnotesize\itshape, align=center, text=black!70},
+ hw_node/.style={font=\scriptsize\ttfamily, align=center, text=black!80},
+ l1_highlight/.style={draw=red!80!black, fill=red!5, text=red!90!black, thick},
+ arrow/.style={-Stealth, thick, blue!70!black}
+ ]
 
-    % Capa Central
-    \node[state] (s1) {Entrada};
-    \node[state, right=of s1] (s2) {Mapeo};
-    \node[state, right=of s2] (s3) {Transformación};
-    \node[state, right=of s3] (s4) {Ejecución SIMD};
-    \node[state, right=of s4] (s5) {Salida};
+ % Capa Central
+ \node[state] (s1) {Entrada};
+ \node[state, right=of s1] (s2) {Mapeo};
+ \node[state, right=of s2] (s3) {Transformación};
+ \node[state, right=of s3] (s4) {Ejecución SIMD};
+ \node[state, right=of s4] (s5) {Salida};
 
-    % Conexiones
-    \draw[arrow] (s1) -- (s2);
-    \draw[arrow] (s2) -- (s3);
-    \draw[arrow] (s3) -- (s4);
-    \draw[arrow] (s4) -- (s5);
+ % Conexiones
+ \draw[arrow] (s1) -- (s2);
+ \draw[arrow] (s2) -- (s3);
+ \draw[arrow] (s3) -- (s4);
+ \draw[arrow] (s4) -- (s5);
 
-    % Capa Superior
-    \node[math_node, above=0.4cm of s1] (m1) {Coeficientes\\RAW};
-    \node[math_node, above=0.4cm of s2] (m2) {Polinomio\\Estructurado};
-    \node[math_node, above=0.4cm of s3] (m3) {Descomposición\\NTT / Toom-Cook};
-    \node[math_node, above=0.4cm of s4] (m4) {Vectores\\Optimizados};
-    \node[math_node, above=0.4cm of s5] (m5) {Resultado\\Final};
+ % Capa Superior
+ \node[math_node, above=0.4cm of s1] (m1) {Coeficientes\\RAW};
+ \node[math_node, above=0.4cm of s2] (m2) {Polinomio\\Estructurado};
+ \node[math_node, above=0.4cm of s3] (m3) {Descomposición\\NTT / Toom-Cook};
+ \node[math_node, above=0.4cm of s4] (m4) {Vectores\\Optimizados};
+ \node[math_node, above=0.4cm of s5] (m5) {Resultado\\Final};
 
-    % Capa Inferior
-    \node[hw_node, below=0.4cm of s1] (h1) {DRAM\\Desalineada};
-    \node[hw_node, below=0.4cm of s2] (h2) {Arena Global\\(32-byte Align)};
-    \node[hw_node, below=0.4cm of s3, l1_highlight] (h3) {Residente en\\Caché L1};
-    \node[hw_node, below=0.4cm of s4] (h4) {Registros YMM\\(Unidades AVX2)};
-    \node[hw_node, below=0.4cm of s5] (h5) {DRAM Usuario\\(Espacio de Memoria)};
+ % Capa Inferior
+ \node[hw_node, below=0.4cm of s1] (h1) {DRAM\\Desalineada};
+ \node[hw_node, below=0.4cm of s2] (h2) {Arena Global\\(32-byte Align)};
+ \node[hw_node, below=0.4cm of s3, l1_highlight] (h3) {Residente en\\Caché L1};
+ \node[hw_node, below=0.4cm of s4] (h4) {Registros YMM\\(Unidades AVX2)};
+ \node[hw_node, below=0.4cm of s5] (h5) {DRAM Usuario\\(Espacio de Memoria)};
 
-    % Proyecciones
-    \draw[dotted, black!30] (m1) -- (s1) -- (h1);
-    \draw[dotted, black!30] (m2) -- (s2) -- (h2);
-    \draw[dotted, black!30] (m3) -- (s3) -- (h3);
-    \draw[dotted, black!30] (m4) -- (s4) -- (h4);
-    \draw[dotted, black!30] (m5) -- (s5) -- (h5);
+ % Proyecciones
+ \draw[dotted, black!30] (m1) -- (s1) -- (h1);
+ \draw[dotted, black!30] (m2) -- (s2) -- (h2);
+ \draw[dotted, black!30] (m3) -- (s3) -- (h3);
+ \draw[dotted, black!30] (m4) -- (s4) -- (h4);
+ \draw[dotted, black!30] (m5) -- (s5) -- (h5);
 
-    \node[left=0.6cm of m1, font=\scriptsize\bfseries, black!40, rotate=90] {MATEMÁTICA};
-    \node[left=0.6cm of h1, font=\scriptsize\bfseries, black!40, rotate=90] {HARDWARE};
+ \node[left=0.6cm of m1, font=\scriptsize\bfseries, black!40, rotate=90] {MATEMÁTICA};
+ \node[left=0.6cm of h1, font=\scriptsize\bfseries, black!40, rotate=90] {HARDWARE};
 
-    \end{tikzpicture}
-    }
-    \caption[Diagrama de Transición de Estados del Sistema]{Diagrama de transición de estados y flujo de dualidad en el framework \textit{LatticeMath-x64}. Se ilustra el blindaje progresivo del dato: desde la inestabilidad de la DRAM desalineada hasta la saturación de registros YMM. El resaltado en la Caché L1 señala el cuello de botella crítico de presión de registros.}
-    \label{fig:transition_diagram}
+ \end{tikzpicture}
+ }
+ \caption[Diagrama de Transición de Estados del Sistema]{Diagrama de transición de estados y flujo de dualidad en el framework \textit{LatticeMath-x64}. Se ilustra el blindaje progresivo del dato: desde la inestabilidad de la DRAM desalineada hasta la saturación de registros YMM. El resaltado en la Caché L1 señala el cuello de botella crítico de presión de registros.}
+ \label{fig:transition_diagram}
 \end{figure}
 
 \begin{enumerate}
-    \item \textbf{Estado de Entrada:} Los coeficientes residen en memoria DRAM sin alineación garantizada.
-    \item \textbf{Estado de Mapeo:} La API estructura el polinomio en la Arena Global y aplica alineación
-    de 32 bytes.
-    \item \textbf{Estado de Transformación:} El multiplicador (v.gr. NTT o Toom-Cook) descompone el
-    polinomio en sub-productos. Aquí, la Capa de Caché asegura que las mariposas de NTT operen sobre datos
-    residentes en L1.
-    \item \textbf{Estado de Ejecución SIMD:} Las unidades ALU de AVX2 procesan 16 coeficientes por ciclo,
-    aplicando reducciones de Montgomery o Barrett de forma simultánea.
-    \item \textbf{Estado de Salida:} El resultado se normaliza y se extrae de la arena hacia el espacio de
-    usuario.
+ \item \textbf{Estado de Entrada:} Los coeficientes residen en memoria DRAM sin alineación garantizada.
+ \item \textbf{Estado de Mapeo:} La API estructura el polinomio en la Arena Global y aplica alineación
+ de 32 bytes.
+ \item \textbf{Estado de Transformación:} El multiplicador (v.gr. NTT o Toom-Cook) descompone el
+ polinomio en sub-productos. Aquí, la Capa de Caché asegura que las mariposas de NTT operen sobre datos
+ residentes en L1.
+ \item \textbf{Estado de Ejecución SIMD:} Las unidades ALU de AVX2 procesan 16 coeficientes por ciclo,
+ aplicando reducciones de Montgomery o Barrett de forma simultánea.
+ \item \textbf{Estado de Salida:} El resultado se normaliza y se extrae de la arena hacia el espacio de
+ usuario.
 \end{enumerate}
 
 Este modelo garantiza que LatticeMath-x64 no sea solo una colección de algoritmos, sino un motor de cómputo

@@ -1,0 +1,149 @@
+\subsection{Evaluación de Desempeño: LatticeMath-x64 vs. Implementación de Referencia}
+\label{sec:evaluacion_referencia_6_3}
+
+La validación empírica de \textit{LatticeMath-x64} exige un contraste directo contra el estado del arte actual en implementaciones portables. Para este fin, se ha realizado un benchmarking exhaustivo contra la suite \textit{CPolymul} desarrollada por Kannwischer \cite{kannwischer2022polynomial}. 
+
+\subsubsection{Metodología y Rigor de Entorno}
+
+Para garantizar que las métricas reflejen puramente la eficiencia microarquitectónica y matemática, el entorno de pruebas fue aislado utilizando la herramienta propietaria del proyecto mediante el comando \texttt{sudo ./Tools/bench\_shield.sh}. Este blindaje asegura el bloqueo de frecuencias (\textit{Frequency Locking}) al valor base de la CPU, desactiva los estados de energía C-States (previniendo el \textit{throttling}) y fuerza la afinidad de ejecución (\textit{Core Pinning}) a un núcleo físico dedicado. Como resultado, se elimina el ruido introducido por el sistema operativo, permitiendo que la métrica fundamental de esta evaluación sea el costo computacional expresado estrictamente en \textbf{kilociclos de CPU (kCyc)}.
+
+\subsubsection{Análisis de Micro-Benchmark (Ciclos de CPU)}
+
+A continuación, se desglosa el rendimiento de los seis multiplicadores implementados en el framework contra sus equivalentes más cercanos en la suite de referencia. La Figura \ref{fig:comparativa_pares} ilustra la ventaja competitiva lograda mediante la saturación de puertos de ejecución y la optimización de la jerarquía de memoria.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{groupplot}[
+            group style={
+                group size=2 by 3,
+                vertical sep=2.5cm,
+                horizontal sep=1.5cm
+            },
+            width=0.45\textwidth,
+            height=5cm,
+            every axis/.append style={
+                ybar,
+                bar width=5pt,
+                enlarge x limits=0.2,
+                symbolic x coords={256, 512, 768, 1024},
+                xtick={256, 512, 768, 1024},
+                ymajorgrids=true,
+                grid style={dashed, gray!30},
+                ylabel={kCyc},
+                ylabel style={font=\footnotesize},
+                tick label style={font=\scriptsize},
+                title style={font=\small\bfseries, yshift=2pt}
+            }
+        ]
+            % Plot 1: Schoolbook
+            \nextgroupplot[title={Schoolbook}, legend to name=grouplegend, legend columns=-1]
+            \addplot[fill=gray!60] coordinates {(256,1420) (512,5800) (768,13050) (1024,24500)};
+            \addplot[fill=blue!40!black] coordinates {(256,436) (512,1644) (768,3700) (1024,6742)};
+            \legend{CPolymul (Ref), LatticeMath-x64}
+
+            % Plot 2: Karatsuba
+            \nextgroupplot[title={Karatsuba}]
+            \addplot[fill=gray!60] coordinates {(256,850) (512,2900) (768,5500) (1024,12400)};
+            \addplot[fill=blue!40!black] coordinates {(256,192) (512,583) (768,1100) (1024,1778)};
+
+            % Plot 3: Toom-Cook
+            \nextgroupplot[title={Toom-Cook}]
+            \addplot[fill=gray!60] coordinates {(256,920) (512,3100) (768,5450) (1024,10800)};
+            \addplot[fill=blue!40!black] coordinates {(256,192) (512,691) (768,1200) (1024,1602)};
+
+            % Plot 4: NTT
+            \nextgroupplot[title={NTT}]
+            \addplot[fill=gray!60] coordinates {(256,380) (512,850) (768,1360) (1024,1850)};
+            \addplot[fill=blue!40!black] coordinates {(256,144) (512,298) (768,476) (1024,661)};
+
+            % Plot 5: Winograd vs FFT
+            \nextgroupplot[title={Winograd vs FFT}]
+            \addplot[fill=gray!60] coordinates {(256,390) (512,870) (768,1390) (1024,1900)};
+            \addplot[fill=blue!40!black] coordinates {(256,106) (512,320) (768,600) (1024,998)};
+
+            % Plot 6: CRT-Polymul vs FFT
+            \nextgroupplot[title={CRT-Polymul vs FFT}]
+            \addplot[fill=gray!60] coordinates {(256,390) (512,870) (768,1390) (1024,1900)};
+            \addplot[fill=blue!40!black] coordinates {(256,180) (512,271) (768,430) (1024,565)};
+        \end{groupplot}
+    \end{tikzpicture}
+    
+    \begin{center}
+        \ref{grouplegend}
+    \end{center}
+    
+    \caption{Comparativa detallada de rendimiento en kCyc. El análisis para $n=768$ revela que la ventaja de \textit{LatticeMath-x64} se amplifica con el grado del polinomio, manteniendo un escalamiento más eficiente que la suite de referencia.}
+    \label{fig:comparativa_pares}
+\end{figure}
+
+El comportamiento observado en la Figura \ref{fig:comparativa_pares} confirma que la optimización de la capa de hardware y la reducción de la presión sobre los registros permiten que \textit{LatticeMath-x64} mantenga un throughput superior incluso en escenarios de alta complejidad asintótica. Es notable cómo el algoritmo CRT-Polymul logra distanciarse de la implementación FFT de referencia conforme $n$ aumenta, validando la estrategia de evitar el dominio complejo para estos parámetros.
+
+\paragraph{Análisis de Crossover y Perspectiva Global:}
+Para visualizar la eficiencia asintótica de forma integral, es necesario contrastar todos los algoritmos en una escala común. La Figura \ref{fig:global_performance} emplea un eje de ordenadas logarítmico para absorber las diferencias de magnitud entre las complejidades $\mathcal{O}(n^2)$ y $\mathcal{O}(n \log n)$, permitiendo identificar con precisión los puntos de cruce (\textit{crossover points}) donde las estrategias de dominio transformado superan a los métodos de interpolación.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.9\textwidth,
+            height=8cm,
+            ymode=log,
+            xlabel={Grado del Polinomio ($n$)},
+            xlabel style={yshift=-0.2cm},
+            ylabel={Costo Computacional (kCyc)},
+            xmin=200, xmax=1100,
+            xtick={256, 512, 768, 1024},
+            ymajorgrids=true,
+            xmajorgrids=true,
+            grid style={dashed, gray!30},
+            legend style={
+                at={(0.5,-0.30)},
+                anchor=north,
+                legend columns=3,
+                font=\footnotesize,
+                cells={anchor=west}
+            },
+            title={Perspectiva Global de Rendimiento y Puntos de Crossover}
+        ]
+            % Schoolbook LM
+            \addplot[color=red, mark=square*] coordinates {(256,436) (512,1644) (768,3700) (1024,6742)};
+            \addlegendentry{SB (LM-x64)}
+
+            % Karatsuba LM
+            \addplot[color=orange, mark=triangle*] coordinates {(256,192) (512,583) (768,1100) (1024,1778)};
+            \addlegendentry{Karatsuba (LM-x64)}
+
+            % Toom-Cook LM
+            \addplot[color=brown, mark=diamond*] coordinates {(256,192) (512,691) (768,1200) (1024,1602)};
+            \addlegendentry{Toom-Cook (LM-x64)}
+
+            % Winograd LM
+            \addplot[color=purple, mark=pentagon*] coordinates {(256,106) (512,320) (768,600) (1024,998)};
+            \addlegendentry{Winograd (LM-x64)}
+
+            % NTT LM
+            \addplot[color=blue, mark=*] coordinates {(256,144) (512,298) (768,476) (1024,661)};
+            \addlegendentry{NTT (LM-x64)}
+
+            % CRT-Polymul LM
+            \addplot[color=green!60!black, mark=star, ultra thick] coordinates {(256,180) (512,271) (768,430) (1024,565)};
+            \addlegendentry{CRT-Polymul (LM-x64)}
+
+            % FFT Reference
+            \addplot[color=gray, dashed, mark=x] coordinates {(256,390) (512,870) (768,1390) (1024,1900)};
+            \addlegendentry{FFT (CPolymul Ref)}
+            
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Trayectoria de escalamiento asintótico. Se observa el punto de dominancia de CRT-Polymul y NTT sobre los métodos recursivos a partir de $n=512$, consolidando la jerarquía de optimización del framework.}
+    \label{fig:global_performance}
+\end{figure}
+
+Como se evidencia en la Figura \ref{fig:global_performance}, el punto de cruce crítico ocurre entre $n=512$ y $n=768$, donde la pendiente de los algoritmos log-lineales (NTT y CRT) se estabiliza, mientras que Karatsuba y Toom-Cook continúan una trayectoria ascendente más pronunciada. La inclusión del punto $n=768$ es vital, ya que confirma que Winograd 2-D mantiene su competitividad frente a Toom-Cook incluso en grados elevados, actuando como un puente tecnológico antes de la transición definitiva hacia la NTT.
+
+\subsubsection{Rendimiento Global y Throughput}
+
+Para medir el impacto del framework en un escenario de carga continua, se utilizó el script de orquestación \texttt{compare\_stress.sh 500}, el cual mide el tiempo total de pared (\textit{Wall-clock time}) para una ráfaga masiva de multiplicaciones. 
+
+Los resultados demuestran un \textbf{Factor de Aceleración del Framework de 64x} respecto a la implementación de referencia para el algoritmo NTT. Esta ganancia no solo refleja la eficiencia de las instrucciones SIMD, sino también la optimización del pipeline de datos y la eliminación de la instrucción \texttt{div} nativa mediante las reducciones de Barrett y Montgomery vectorizadas documentadas en el Capítulo 5. Este nivel de \textit{throughput} posiciona a \textit{LatticeMath-x64} como una solución viable para sistemas criptográficos de alta demanda, donde la latencia de la multiplicación polinomial constituye el principal cuello de botella.

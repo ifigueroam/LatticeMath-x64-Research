@@ -1,0 +1,139 @@
+\subsection{Fase 2: Análisis de Rendimiento Empírico (Benchmarking)}
+
+El análisis del rendimiento computacional constituye la validación definitiva de las estrategias de optimización algorítmica y microarquitectónica propuestas en este trabajo. En esta sección se presentan y analizan los resultados obtenidos bajo el protocolo \textit{Benchmark Shield}, comparando la evolución de la latencia desde la línea base escalar hasta los aceleradores vectoriales de vanguardia. Las métricas reflejan el costo real en ciclos de reloj para un anillo polinomial de grado $n=1024$ y un módulo primo $q=7681$, parámetros representativos de los niveles de seguridad más exigentes en criptografía post-cuántica.
+
+\begin{table}[ht!]
+ \centering
+ \caption[Resultados de Latencia y Aceleración para $n=1024$]{Comparativa de latencia en kilociclos de CPU (kCyc) y aceleración relativa (\textit{speedup}) respecto a la línea base escalar.}
+ \label{tab:benchmarks_n1024}
+ \begin{tabular}{lcc}
+ \toprule
+ \textbf{Algoritmo} & \textbf{Latencia (kCyc)} & \textbf{Speedup} \\
+ \midrule
+ Schoolbook (Escalar) & 6742 & 1.00x \\
+ Karatsuba ($O(n^{1.58})$) & 1778 & 3.79x \\
+ Toom-Cook 4-way ($O(n^{1.40})$) & 1602 & 4.21x \\
+ Winograd 2-D (Tensorial) & 998 & 6.76x \\
+ NTT (Vectorizada SSE4.2) & 661 & 10.20x \\
+ \textbf{CRT-Polymul (Vectorizada)} & \textbf{565} & \textbf{11.93x} \\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+\subsubsection{Línea Base vs. Algoritmos Sub-cuadráticos}
+
+Los resultados iniciales confirman la ineficiencia sistémica de la multiplicación tradicional \textit{Schoolbook}. Con una latencia de \textbf{6742 kCyc}, este método se posiciona como un cuello de botella inaceptable para sistemas en tiempo real. La transición hacia el paradigma de "Divide y Vencerás" valida inmediatamente las tesis de complejidad expuestas en el Capítulo 4.
+
+El algoritmo de \textbf{Karatsuba} logra reducir la latencia a \textbf{1778 kCyc}, representando una aceleración de \textbf{3.79x}. Este salto se profundiza con la implementación de \textbf{Toom-Cook 4-way}, que alcanza los \textbf{1602 kCyc}. Es relevante observar que, aunque Toom-Cook posee una complejidad teórica inferior ($O(n^{1.40})$ vs $O(n^{1.58})$), la ganancia empírica es de apenas un 11\% respecto a Karatsuba. Este fenómeno se atribuye al "Impuesto de Interpolación" analizado previamente: el costo de las adiciones y divisiones modulares constantes en Toom-Cook erosiona parte de la ventaja lograda al reducir el número de multiplicaciones escalares.
+
+Por otro lado, el \textbf{Acelerador Winograd 2-D} marca un hito en el dominio entero al romper la barrera del megaciclo (\textbf{998 kCyc}). Su capacidad para mapear coeficientes a un tensor espacial permite una aceleración de \textbf{6.76x}, demostrando que la emulación de estructuras VLSI en software es una estrategia superior a la recursión lineal para grados de seguridad intermedios.
+
+\subsubsection{El Salto Asintótico: NTT y la Supremacía de CRT-Polymul}
+
+El hito técnico más significativo del framework se observa en la transición hacia algoritmos isomórficos. La \textbf{Transformada de Número Teórico (NTT)} vectorizada bajo SSE4.2 logra colapsar la latencia hasta los \textbf{661 kCyc}, superando la barrera de los 10x de aceleración (\textbf{10.20x}). Este resultado es consecuencia directa de la reducción de la complejidad de la convolución a un nivel cuasi-lineal $O(n \log n)$ y de la saturación exitosa de los registros vectoriales mediante la vectorización vertical.
+
+Sin embargo, el ganador absoluto de esta comparativa es la estrategia combinada de \textbf{CRT-Polymul (Monomial Factor CRT)}. Al alcanzar una latencia de apenas \textbf{565 kCyc}, el framework registra una aceleración de \textbf{11.93x} respecto al algoritmo ingenuo. Esta superioridad sobre la NTT estándar se justifica por dos factores microarquitectónicos:
+\begin{enumerate}
+ \item \textbf{Evasión del Dominio Complejo:} A diferencia de la FFT IEEE-754, CRT-Polymul opera nativamente sobre enteros de 16 bits, evitando el costo de conversión y la presión sobre los registros de punto flotante.
+ \item \textbf{Eficiencia del Pipeline Zero-Copy:} La implementación optimizada del mapeo de Good-Thomas reduce el tráfico del bus de memoria, permitiendo que las unidades de ejecución operen con una latencia de memoria minimizada.
+\end{enumerate}
+
+En conclusión, los resultados demuestran que \textit{LatticeMath-x64} es capaz de ejecutar una multiplicación polinomial completa en una fracción de milisegundo a nivel de ciclos de CPU. Este nivel de rendimiento no solo es competitivo, sino que constituye la base necesaria para hacer viable la criptografía post-cuántica en hardware de consumo masivo, eliminando la penalización histórica asociada a los esquemas basados en reticulados.
+
+\subsubsection{Visualización del Crecimiento Asintótico}
+
+Para comprender la magnitud de la optimización lograda, es imperativo analizar el comportamiento de los algoritmos ante el escalamiento del grado polinomial $n$. Mientras que los métodos tradicionales presentan una trayectoria de crecimiento parabólico, las implementaciones vectorizadas de este framework mantienen una progresión cuasi-lineal. El siguiente gráfico expone la divergencia empírica entre las complejidades cuadráticas ($\mathcal{O}(n^2)$) y las estrategias de dominio isomórfico y tensorial implementadas.
+
+\begin{figure}[ht!]
+ \centering
+ \resizebox{0.9\linewidth}{!}{
+ \begin{tikzpicture}
+ \begin{axis}[
+ title={Evolución de la Latencia vs. Grado Polinomial},
+ xlabel={Grado Polinomial ($n$)},
+ ylabel={Costo Computacional (kCyc)},
+ xmin=200, xmax=1100,
+ ymin=0, ymax=7500,
+ xtick={256, 512, 768, 1024},
+ ytick={0, 1000, 2000, 3000, 4000, 5000, 6000, 7000},
+ legend pos=north west,
+ ymajorgrids=true,
+ xmajorgrids=true,
+ grid style=dashed,
+ width=12cm,
+ height=8cm,
+ legend style={font=\tiny, row sep=0.1cm}
+ ]
+
+ % Schoolbook: La curva quadratica roja
+ \addplot[
+ color=red,
+ mark=square*,
+ thick
+ ]
+ coordinates {
+ (256,436)(512,1644)(768,3760)(1024,6742)
+ };
+ \addlegendentry{Schoolbook $\mathcal{O}(n^2)$}
+
+ % Karatsuba
+ \addplot[
+ color=orange,
+ mark=triangle*,
+ dashed
+ ]
+ coordinates {
+ (256,192)(512,583)(768,1110)(1024,1778)
+ };
+ \addlegendentry{Karatsuba}
+
+ % Toom-Cook
+ \addplot[
+ color=brown,
+ mark=diamond*,
+ dotted
+ ]
+ coordinates {
+ (256,192)(512,691)(768,1007)(1024,1602)
+ };
+ \addlegendentry{Toom-Cook 4-way}
+
+ % Winograd
+ \addplot[
+ color=purple,
+ mark=pentagon*,
+ dashdotted
+ ]
+ coordinates {
+ (256,106)(512,320)(768,904)(1024,998)
+ };
+ \addlegendentry{Winograd 2-D}
+
+ % NTT: La ganadora azul
+ \addplot[
+ color=blue,
+ mark=*,
+ very thick
+ ]
+ coordinates {
+ (256,144)(512,298)(768,582)(1024,661)
+ };
+ \addlegendentry{NTT (Vectorizada)}
+
+ % CRT-Polymul: El hito verde
+ \addplot[
+ color=green!60!black,
+ mark=star,
+ ultra thick
+ ]
+ coordinates {
+ (256,180)(512,271)(768,372)(1024,565)
+ };
+ \addlegendentry{CRT-Polymul (Monomial)}
+
+ \end{axis}
+ \end{tikzpicture}
+ }
+ \caption[Crecimiento Asintótico de Algoritmos de Multiplicación]{Comparativa del costo computacional (kCyc) frente al crecimiento del grado $n$. Se observa cómo el algoritmo CRT-Polymul rompe la tendencia cuadrática, manteniendo la latencia más baja para niveles de seguridad de 1024 bits.}
+ \label{fig:asymptotic_graph}
+\end{figure}

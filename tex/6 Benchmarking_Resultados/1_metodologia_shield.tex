@@ -1,0 +1,36 @@
+\subsection{Fase 1: Entorno de Pruebas y Metodología}
+
+La validez de cualquier optimización a nivel de hardware debe ser contrastada mediante un marco experimental que garantice la repetibilidad y el determinismo de las métricas. En este capítulo se documentan los resultados obtenidos por el framework \textit{LatticeMath-x64}, analizando la evolución del rendimiento desde las implementaciones escalares hasta los aceleradores vectoriales. Para asegurar que los datos reflejen la eficiencia real del silicio, se ha diseñado un protocolo de medición de "grado de laboratorio" denominado \textit{Benchmark Shield}.
+
+\subsubsection{Hardware de Pruebas: El Banco de Trabajo}
+
+Las pruebas de rendimiento se ejecutaron en un entorno \textit{bare-metal} sobre una estación de trabajo equipada con un procesador \textbf{Intel Core i5-3320M}. Este procesador, perteneciente a la arquitectura \textit{Ivy Bridge}, opera a una frecuencia base de 2.6 GHz con una memoria caché L3 compartida de 3 MB.
+
+La elección de esta plataforma es deliberada y proporciona un valor científico adicional a la tesis. Al ser una arquitectura previa a la introducción masiva de AVX2, el procesador obliga al framework a operar sobre el conjunto de instrucciones \textbf{SSE4.2} utilizando registros vectoriales de 128 bits (\textit{XMM}). Este escenario establece una línea base estricta y conservadora: si el framework demuestra una superioridad significativa bajo estas restricciones físicas, su escalamiento hacia arquitecturas AVX2 (de 256 bits) o AVX-512 queda validado como una mejora lineal predecible, evitando los sesgos de rendimiento que los silicios de última generación podrían enmascarar mediante optimizaciones internas de micro-código.
+
+\subsubsection{Entorno de Software y Configuración del Compilador}
+
+El banco de pruebas se desplegó sobre una distribución de \textbf{Arch Linux} con el kernel \texttt{6.x}, configurada para minimizar los procesos en segundo plano. La compilación de los módulos se realizó utilizando el conjunto de herramientas de \textbf{GCC (GNU Compiler Collection)}, aplicando una política de optimización extrema diseñada para extraer el máximo potencial de la microarquitectura.
+
+Las banderas de compilación críticas utilizadas fueron:
+\begin{itemize}
+ \item \texttt{-O3}: Activa optimizaciones agresivas de vectorización, desenrollado de bucles (\textit{unrolling}) e inlining de funciones.
+ \item \texttt{-march=native}: Permite al compilador auto-descubrir la topología específica de la CPU (\textit{Ivy Bridge}) y optimizar el \textit{scheduling} de instrucciones para sus puertos de ejecución.
+ \item \texttt{-msse4.2}: Fuerza la vectorización a 128 bits, garantizando que el framework utilice las unidades de ejecución vectorial de forma nativa.
+ \item \texttt{-Wall -Wpedantic}: Asegura el cumplimiento estricto del estándar C11, garantizando que las optimizaciones no comprometan la integridad de la memoria ni la seguridad del flujo de datos.
+\end{itemize}
+
+\subsubsection{Metodología de Telemetría: RDTSCP Serializado}
+
+Uno de los pilares de esta investigación es el rechazo absoluto a la medición de tiempo basada en milisegundos o microsegundos (v.gr. \texttt{gettimeofday}). Estas métricas son inherentemente ruidosas y vulnerables a la planificación del kernel (\textit{OS jitter}) y a las variaciones de frecuencia (\textit{Dynamic Frequency Scaling}).
+
+En su lugar, el framework implementa la metodología \textbf{\textit{Shielded Benchmarking}}, basada en la instrucción ensambladora de bajo nivel \textbf{\texttt{rdtscp}} (\textit{Read Time-Stamp Counter and Processor ID}). A diferencia de la instrucción \texttt{rdtsc} convencional, \texttt{rdtscp} actúa como una barrera de serialización: fuerza al procesador a completar todas las instrucciones previas en el pipeline antes de realizar la lectura del contador de ciclos \cite{intel2014benchmark}.
+
+Para eliminar el ruido residual, el protocolo de medición aplica:
+\begin{enumerate}
+ \item \textbf{Afinidad de Núcleos:} El proceso de benchmark se ancla a un núcleo físico mediante \texttt{sched\_setaffinity}, evitando cambios de contexto entre procesadores.
+ \item \textbf{Serialización CPUID:} Se inyecta la instrucción \texttt{cpuid} antes de cada ráfaga de pruebas para limpiar el estado de ejecución y asegurar que no existan instrucciones en vuelo que contaminen la métrica.
+ \item \textbf{Métrica Determinista (kCyc):} Los resultados se expresan en \textbf{kilociclos (kCyc)}, una unidad de medida puramente física que representa el costo computacional independiente de la velocidad de reloj del sistema.
+\end{enumerate}
+
+Esta metodología garantiza que las diferencias registradas entre los algoritmos se deban exclusivamente a su eficiencia microarquitectónica, proporcionando el rigor necesario para las comparativas que se presentan en la siguiente sección.

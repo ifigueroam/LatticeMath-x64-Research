@@ -1,0 +1,10 @@
+A pesar de los avances algorítmicos documentados en el Capítulo 4, donde se alcanzó el límite asintótico $\mathcal{O}(n \log n)$ mediante la implementación de la NTT y el multiplicador Monomial CRT, el rendimiento real en sistemas computacionales no depende exclusivamente de la complejidad lógica, sino de su interacción con la microarquitectura del procesador. Las unidades de ejecución escalar tradicionales (ALU estándar), diseñadas bajo el paradigma secuencial, imponen una barrera física infranqueable para las demandas de la criptografía post-cuántica (PQC).
+
+Esta "Barrera del Silicio" se manifiesta a través de tres fenómenos críticos:
+\begin{enumerate}
+ \item \textbf{Latencia de Decodificación:} El procesamiento escalar requiere que el decodificador de instrucciones (Front-end) despache una instrucción por cada par de operandos, generando un cuello de botella en el flujo de ejecución cuando el grado del polinomio $n$ es elevado.
+ \item \textbf{Agotamiento de Registros (Register Spilling):} Como se analizó en la emulación de Winograd, la escasez de registros de propósito general (GPR) obliga al sistema a volcar estados intermedios a la caché L1, incrementando drásticamente los ciclos de ejecución.
+ \item \textbf{Subutilización de la Microarquitectura:} Los procesadores x86\_64 contemporáneos poseen unidades de ejecución masivamente paralelas que permanecen ociosas durante la ejecución de bucles escalares puros.
+\end{enumerate}
+
+El presente capítulo documenta la estrategia de optimización física empleada en el framework \textit{LatticeMath-x64} para colapsar estas ineficiencias. Nos enfocaremos en el uso de extensiones vectoriales SIMD, la gestión de la jerarquía de memoria y el diseño de un entorno de medición determinista para validar el rendimiento en ciclos reales de CPU.

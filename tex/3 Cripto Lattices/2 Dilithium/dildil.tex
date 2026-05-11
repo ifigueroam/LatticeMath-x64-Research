@@ -1,21 +1,21 @@
 
 CRYSTAL-Dilithium \cite{tches-2018-28956} es un esquema de firma digital que ofrece una alta seguridad frente a ataques de mensajes escogidos, basándose en la dificultad de resolver problemas en lattices de módulo. Esta noción de seguridad implica que un adversario, incluso con acceso a un oráculo de firmas, no puede generar la firma de un mensaje cuyo resultado no ha visto previamente, ni tampoco producir una firma diferente para un mensaje ya firmado. Dilithium fue elegido para su estandarización en el proyecto de criptografía post-cuántica del NIST.\\
 \newline
-El diseño de Dilithium se fundamenta en la técnica de "Fiat-Shamir with aborts" \cite{10.1007/978-3-642-10366-7_35} desarrollada por Lyubashevsky, la cual utiliza muestreo por rechazo para hacer que los esquemas de Fiat-Shamir basados en lattices sean más compactos y seguros. Dilithium mejora el esquema más eficiente que utiliza únicamente la distribución uniforme, desarrollado por Bai y Galbraith \cite{cryptoeprint:2013/838}, al implementar una nueva técnica que reduce el tamaño de la clave pública a menos de la mitad.
+El diseño de Dilithium se fundamenta en la técnica de "Fiat-Shamir with aborts" \cite{10.1007/978-3-642-10366-7_35} desarro- \newline llada por Lyubashevsky, la cual utiliza muestreo por rechazo para hacer que los esquemas de Fiat-Shamir basados en lattices sean más compactos y seguros. Dilithium mejora el esquema más eficiente que utiliza únicamente la distribución uniforme, desarrollado por Bai y Galbraith \cite{cryptoeprint:2013/838}, al implementar una nueva técnica que reduce el tamaño de la clave pública a menos de la mitad.
 \\
 \newline
 El procedimiento de generación de claves es el siguiente:
 \begin{enumerate}
-    \item Generación de parámetros:
-   Se generan aleatoriamente matrices públicas \(A \in \mathbb{Z}_q^{k \times k}\), donde \(q\) es un número primo grande y \(k\) es un parámetro de seguridad.
-   \item Clave privada:
-   La clave privada se genera como un par de vectores secretos \(s_1, s_2 \in \mathbb{Z}_q^{k}\), seleccionados de manera uniforme al azar.
-   \item Clave pública:
-   La clave pública se calcula como:
-   \[
-   t = A \cdot s_1 + s_2 \pmod{q}
-   \]
-   La clave pública es \(t\) y la clave privada es el par \((s_1, s_2)\).
+ \item Generación de parámetros:
+ Se generan aleatoriamente matrices públicas \(A \in \mathbb{Z}_q^{k \times k}\), donde \(q\) es un número primo grande y \(k\) es un parámetro de seguridad.
+ \item Clave privada:
+ La clave privada se genera como un par de vectores secretos \(s_1, s_2 \in \mathbb{Z}_q^{k}\), seleccionados de manera uniforme al azar.
+ \item Clave pública:
+ La clave pública se calcula como:
+ \[
+ t = A \cdot s_1 + s_2 \pmod{q}
+ \]
+ La clave pública es \(t\) y la clave privada es el par \((s_1, s_2)\).
 \end{enumerate}
 
 \subsubsection{Firma y Verificación de CRYSTAL-Dilithium}
@@ -23,45 +23,45 @@ El procedimiento de generación de claves es el siguiente:
 A continuación se presenta el proceso de firma:
 
 \begin{enumerate}
-    \item Entrada:
-   Se tiene un mensaje \(m\) que se desea firmar utilizando la clave privada \((s_1, s_2)\).
+ \item Entrada:
+ Se tiene un mensaje \(m\) que se desea firmar utilizando la clave privada \((s_1, s_2)\).
 
-    \item Generación de errores:
-   Se genera un vector de errores aleatorios \(y \in \mathbb{Z}_q^{k}\).
+ \item Generación de errores:
+ Se genera un vector de errores aleatorios \(y \in \mathbb{Z}_q^{k}\).
 
-    \item Cálculo del compromiso:
-   El compromiso se calcula como:
-   \[
-   w = A \cdot y \pmod{q}
-   \]
-   Se aplica una función hash \(c = H(m, w)\) que toma como entrada el mensaje y el compromiso.
+ \item Cálculo del compromiso:
+ El compromiso se calcula como:
+ \[
+ w = A \cdot y \pmod{q}
+ \]
+ Se aplica una función hash \(c = H(m, w)\) que toma como entrada el mensaje y el compromiso.
 
-    \item Cálculo de la firma:
-   La firma se calcula como el par \((z, c)\), donde:
-   \[
-   z = y + c \cdot s_1 \pmod{q}
-   \]
-   La firma final es el par \((z, c)\).
+ \item Cálculo de la firma:
+ La firma se calcula como el par \((z, c)\), donde:
+ \[
+ z = y + c \cdot s_1 \pmod{q}
+ \]
+ La firma final es el par \((z, c)\).
 \end{enumerate}
 
 
 Con respecto al proceso de verificación:
 \begin{enumerate}
-    \item Entrada:
-   Se recibe el par \((z, c)\) como la firma y la clave pública \(t\) para verificar la autenticidad del mensaje firmado.
+ \item Entrada:
+ Se recibe el par \((z, c)\) como la firma y la clave pública \(t\) para verificar la autenticidad del mensaje firmado.
 
-    \item Cálculo del compromiso verificado:
-   Se calcula:
-   \[
-   w' = A \cdot z - c \cdot t \pmod{q}
-   \]
+ \item Cálculo del compromiso verificado:
+ Se calcula:
+ \[
+ w' = A \cdot z - c \cdot t \pmod{q}
+ \]
 
-    \item Verificación de la firma:
-   La firma es válida si y solo si:
-   \[
-   c = H(m, w')
-   \]
-   Si esta igualdad se cumple, entonces se acepta la firma, de lo contrario, se rechaza.
+ \item Verificación de la firma:
+ La firma es válida si y solo si:
+ \[
+ c = H(m, w')
+ \]
+ Si esta igualdad se cumple, entonces se acepta la firma, de lo contrario, se rechaza.
 \end{enumerate}
 
 \newpage

@@ -1,0 +1,38 @@
+\newpage
+\section{Conclusiones y Trabajos Futuros}
+
+\subsection{Síntesis de la Investigación}
+
+La presente tesis ha documentado el ciclo completo de diseño, implementación y optimización del framework \textit{LatticeMath-x64}, abordando uno de los desafíos más críticos para la viabilidad de la criptografía post-cuántica: la eficiencia de la multiplicación polinomial en anillos de gran escala. 
+
+La investigación comenzó estableciendo el rigor matemático de los anillos polinomiales y los problemas de reticulados (SVP y CVP), que constituyen la base de la seguridad cuántica. Posteriormente, se transitó hacia el dominio algorítmico, donde se analizó la jerarquía de multiplicadores, desde el método tradicional \textit{Schoolbook} hasta transformadas avanzadas como la NTT y el multiplicador \textit{Monomial Factor CRT}. Finalmente, la investigación culminó en el dominio del hardware, donde se demostró que la optimización microarquitectónica y el uso estratégico de extensiones vectoriales SIMD son imperativos para transformar algoritmos teóricos en herramientas criptográficas industriales.
+
+\subsection{Validación de la Tesis y Resultados de Rendimiento}
+
+La hipótesis inicial de este trabajo sostenía que era posible reducir drásticamente la penalización computacional de los esquemas basados en \textit{lattices} mediante un diseño "hardware-aware". Los resultados obtenidos en el Capítulo 6 validan plenamente esta premisa. 
+
+La integración de la aritmética modular vectorizada bajo AVX2 y la implementación del pipeline \textit{Zero-Copy} permitieron alcanzar una latencia de apenas \textbf{565 kCyc} para un grado $n=1024$. Comparado con la línea base escalar de \textbf{6742 kCyc}, esto representa una aceleración de \textbf{11.93x}, o lo que es equivalente, una \textbf{reducción superior al 91\% en el consumo de ciclos de CPU}. Estos datos confirman que el framework no solo optimiza el rendimiento, sino que desplaza el cuello de botella desde la lógica de software hacia los límites físicos de permutación de la microarquitectura.
+
+\subsection{Contribución Técnica: El Framework LatticeMath-x64}
+
+La principal contribución de este trabajo es la creación de la librería \textit{LatticeMath-x64}. A diferencia de otras implementaciones genéricas, este framework demuestra que el hardware de consumo masivo (representado en nuestras pruebas por un procesador \textit{Ivy Bridge}) es capaz de ejecutar operaciones post-cuánticas de alta seguridad con una latencia sub-milisegundo. 
+
+Este logro es atribuible a tres pilares arquitectónicos:
+\begin{enumerate}
+ \item \textbf{Gestión de Memoria Determinista:} El uso de la \textit{Global Arena} y la alineación estricta a 32 bytes eliminó las colisiones en el bus de datos.
+ \item \textbf{Aritmética SIMD sin Promoción:} El uso de instrucciones de parte alta (\texttt{mulhi}) permitió procesar 16 coeficientes simultáneamente sin agotar el archivo de registros.
+ \item \textbf{Modularidad y Abstracción:} La API de despacho dinámico garantiza que el usuario final acceda a estas optimizaciones de forma transparente y portable.
+\end{enumerate}
+
+\subsection{Trabajos Futuros}
+
+A pesar de los hitos alcanzados, la evolución de \textit{LatticeMath-x64} abre nuevas líneas de investigación:
+\begin{itemize}
+ \item \textbf{Integración de AVX-512:} El despliegue en arquitecturas de servidor modernas permitiría duplicar el \textit{throughput} actual, procesando 32 coeficientes por ciclo de instrucción.
+ \item \textbf{Portabilidad ARM (NEON/SVE):} La expansión hacia procesadores móviles y sistemas embebidos mediante la traducción de los kernels vectoriales a instrucciones NEON o \textit{Scalable Vector Extensions}.
+ \item \textbf{Mitigación Avanzada de SCA:} Si bien el framework opera en tiempo constante, futuras iteraciones deben integrar técnicas de enmascaramiento (\textit{masking}) a nivel vectorial para proteger la ejecución contra ataques de análisis de potencia de orden superior.
+\end{itemize}
+
+\subsection{Cierre Final}
+
+La transición hacia la era de la computación cuántica no es solo un desafío matemático, sino una carrera de ingeniería. La seguridad de la infraestructura digital global dependerá de nuestra capacidad para implementar defensas robustas que no comprometan la usabilidad de los sistemas actuales. El framework \textit{LatticeMath-x64} se posiciona como una evidencia de que, mediante la reconciliación de la teoría de números con el diseño de microarquitectura, es posible construir un escudo criptográfico eficiente, escalable y preparado para los retos del mañana.

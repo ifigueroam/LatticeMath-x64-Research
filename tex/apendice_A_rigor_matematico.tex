@@ -1,0 +1,104 @@
+\section{Demostraciones de Rigor Algebraico en Optimizaciones Computacionales}
+\label{apendice:rigor_matematico}
+
+Este apéndice contiene las demostraciones formales que garantizan que las optimizaciones en lenguaje C y a nivel microarquitectónico de \textit{LatticeMath-x64} no violan los isomorfismos ni las propiedades de los anillos cocientes originales.
+
+\subsection{Aritmética de Punto Flotante en Transformadas Isomórficas}
+\label{apendice:ntt_compleja}
+Esta demostración fundamenta la optimización descrita en la Sección \ref{sec:ntt_compleja}.
+
+\paragraph{Justificación de la Estrategia en el Dominio Complejo:}
+El uso de esta estrategia se fundamenta en una restricción matemática estricta de la Transformada Teórica de Números (NTT). Para que la NTT esté definida nativamente sobre un anillo polinomial en $\mathbb{Z}_q$, es un requisito indispensable que exista una raíz primitiva $n$-ésima de la unidad, lo cual solo ocurre si $q \equiv 1 \pmod n$ (o $\pmod{2n}$ para convoluciones negacíclicas). En casos como el esquema original de Kyber ($n=1024, q=7681$), esta congruencia no se cumple ($7681 \not\equiv 1 \pmod{1024}$), lo que hace matemáticamente imposible aplicar una NTT nativa.
+\\
+\newline
+Para evadir este "muro de restricción", el framework mapea temporalmente los coeficientes enteros al dominio continuo de los números complejos ($\mathbb{C}$). En este dominio, las raíces de la unidad existen para cualquier valor arbitrario de $n$, definidas trigonométricamente por:
+
+\begin{equation}
+ W_N^k = e^{-j\frac{2\pi k}{N}} = \cos\left(\frac{2\pi k}{N}\right) - j\sin\left(\frac{2\pi k}{N}\right)
+\end{equation}
+
+\paragraph{Análisis de Viabilidad y Cota de Error:}
+Una crítica común a la FFT compleja es la acumulación de error numérico y el manejo de coeficientes que superan el módulo $q$. Sin embargo, este diseño mitiga ambos problemas garantizando una convolución exacta en $\mathbb{Z}$ previa a la reducción:
+\begin{itemize}
+ \item \textbf{Cota de Precisión (Ausencia de Wraparound):} La FFT no aplica reducción modular en sus pasos intermedios, por lo que el coeficiente máximo resultante crece hasta $C_{max} = n \cdot q^2$. Para $n=1024$ y $q=7681$, $C_{max} \approx 6.04 \times 10^{10}$. Al utilizar aritmética de punto flotante de doble precisión (IEEE-754 de 64 bits), la mantisa de 53 bits permite representar enteros exactos hasta $2^{53} - 1 \approx 9.00 \times 10^{15}$. Al ser $C_{max} \ll 2^{53}$, la FFT absorbe el cálculo íntegro sin truncamiento numérico ni desbordamiento.
+ \item \textbf{Recuperación Determinista:} Dado que el error flotante acumulado de la transformada es órdenes de magnitud inferior al umbral de la unidad ($\sim 10^{-12}$), aplicar la función \texttt{round()} a la salida de la IFFT inversa recupera el producto polinomial exacto en $\mathbb{Z}[x]$ con una probabilidad de fallo nula.
+\end{itemize}
+
+Finalmente, sobre estos enteros recuperados de forma determinista, se aplica la reducción modular explícita $\pmod q$, retornando exitosamente al anillo algebraico $\mathbb{Z}_q[x]$. 
+
+\textbf{Justificación de Rigor Algebraico:}
+La implementación emplea una estrategia de "Convolución Entera vía Contenedor Continuo". Aunque $\mathbb{C}$ es un cuerpo continuo, la precisión de 53 bits de la mantisa de doble precisión permite representar de forma exacta cualquier entero $z$ tal que $|z| < 2^{53}$. En el contexto de $n=1024$ y $q=7681$, el crecimiento del coeficiente en la convolución lineal está acotado superiormente, asegurando que el error acumulado $\epsilon$ sea órdenes de magnitud inferior al umbral de decisión entero. El redondeo determinista $\lfloor \hat{c} + 0.5 \rfloor$ actúa como un proyector ortogonal que recupera la clase de residuo exacta en $\mathbb{Z}$, preservando la estructura del anillo cociente $R_q$.
+
+\paragraph{Demostración de Cota:} 
+Sea $C_{max} = n \cdot q^2 \approx 6.04 \times 10^{10}$. Dado que $C_{max} < 2^{53} \approx 9.00 \times 10^{15}$, se cumple:
+\[ |c_{real} - \text{round}(c_{fft})| < \epsilon \cdot \kappa(n) \ll 0.5 \]
+donde $\kappa(n)$ es el número de condición de la matriz de Fourier, garantizando que el error de punto flotante nunca induzca un salto de clase de equivalencia modular.
+
+\subsection{Isomorfismo de Anillos sobre \\ Dominios Coprimos (Monomial CRT)}
+\label{apendice:crt}
+\label{apendice:good_thomas}
+Esta demostración fundamenta la optimización descrita en la Sección \ref{sec:crt}. Como complemento a dicha optimización, se presenta a continuación el desglose formal de las transformaciones empleadas:
+
+\paragraph{Mapeo de Good-Thomas \cite{good1958interaction} sobre Dominios Coprimos:}
+El primer paso de la transformación es el mapeo del índice polinomial 1D a un dominio multidimensional. Sea $N$ el tamaño de la transformación. Si $N = n_1 \cdot n_2$ con $\gcd(n_1, n_2) = 1$, el Teorema Chino del Resto garantiza que existe un isomorfismo:
+\begin{equation}
+ \mathbb{Z}_q[x]/(x^N - 1) \cong \mathbb{Z}_q[y_1, y_2]/(y_1^{n_1} - 1, y_2^{n_2} - 1)
+\end{equation}
+En \textit{LatticeMath-x64}, seleccionamos una descomposición de Good-Thomas para $N = 1536$ (donde $1536 = 3 \times 512$), ya que $\gcd(3, 512) = 1$. Dado que $7681-1$ es divisible por $512$ y por $3$, el campo $\mathbb{Z}_{7681}$ posee raíces de unidad para ambos sub-dominios, permitiendo el uso de NTTs pequeñas y eficientes.
+
+\paragraph{Derivación del Factor Monomial (Lifting Polynomials):}
+La innovación crítica reside en cómo mapear el problema original $x^{1024}+1$ al dominio cíclico $x^{1536}-1$. Definimos el polinomio de elevación $Q(x)$ como un factor monomial que "levanta" el módulo original. El framework implementa la siguiente descomposición del ideal:
+\begin{align}
+ x^{1024} + 1 &= \frac{x^{2048}-1}{x^{1024}-1} \\
+ \text{Mapping: } \Phi(A) &= A(x) \pmod{Q(x)}
+\end{align}
+\cite{Wang2025efficient}
+Para evitar el crecimiento explosivo de los coeficientes, el algoritmo descompone el producto $C(x) = A(x)B(x) \pmod{x^{1024}+1}$ en dos componentes:
+\begin{enumerate}
+ \item \textbf{Parte Principal ($C_{main}$):} Calculada sobre $\mathbb{Z}_q[x]/(x^{1536}-1)$ mediante la NTT de Good-Thomas.
+ \item \textbf{Parte Residual ($C_{tail}$):} Corrección calculada mediante Karatsuba truncado.
+\end{enumerate}
+La relación de congruencia que gobierna la recombinación es:
+\begin{equation}
+ C(x) \equiv C_{main}(x) \cdot (x^{512} - 1)^{-1} \pmod{x^{1024} + 1}
+\end{equation}
+
+\paragraph{Demostración de la Complejidad Asintótica $\mathcal{O}(n \log n)$:}
+A pesar del overhead por el mapeo CRT, el algoritmo mantiene una cota superior log-lineal \cite{Chiu2025new}.
+\begin{proof}
+Sea $T(n)$ el costo de la multiplicación. El algoritmo se descompone en GTT ($O(n \log n)$), Hadamard ($O(n)$) y Corrección ($O(n^{\log_2 3})$). El término dominante es la GTT:
+\begin{equation}
+ T(n) = n_2 \cdot T_{NTT}(n_1) + n_1 \cdot T_{NTT}(n_2) + \mathcal{O}(n) \approx \mathcal{O}(n \log n)
+\end{equation}
+\end{proof}
+
+\textbf{Justificación de Rigor Algebraico:}
+La validez de esta optimización reside en la descomposición de Good-Thomas. Dado que $1536 = 3 \times 512$ y $\gcd(3, 512) = 1$, el isomorfismo de anillos $\mathbb{Z}_q[x]/(x^{1536}-1) \cong \mathbb{Z}_q[y_1, y_2]/(y_1^3-1, y_2^{512}-1)$ es absoluto. El levantamiento (lifting) mediante el factor monomial $Q(x) = (x^{1536}-1)/(x^{1024}+1)$ es un homomorfismo inyectivo. La recuperación del producto en el anillo original se realiza mediante una reducción modular explícita post-recombinación, lo que garantiza que no existe pérdida de información semántica durante el tránsito por los sub-dominios coprimos.
+
+\paragraph{Demostración de Cota:} 
+La exactitud del CRT está garantizada si $q$ es coprimo con los grados de los factores. Puesto que $q=7681$ es primo y $q \equiv 1 \pmod{512}$ y $q \equiv 1 \pmod 3$, todas las raíces de la unidad requeridas existen en $\mathbb{F}_q$, asegurando que el mapeo es un isomorfismo de cuerpos finitos:
+\[ \Phi: R_q \hookrightarrow \prod \mathbb{Z}_q[x] \pmod{f_i(x)} \]
+
+\subsection{Invarianza de Congruencia en Reducciones Barrett Vectoriales}
+\label{apendice:barrett}
+Esta demostración fundamenta la optimización descrita en la Sección \ref{sec:barrett}.
+
+\textbf{Justificación de Rigor Algebraico:}
+La reducción de Barrett en LatticeMath-x64 está diseñada como un algoritmo de "Rango Redundante". El uso de multiplicadores de 16 bits para el recíproco $\mu$ asegura que el residuo tentativo $r$ calculado en paralelo para 16 elementos siempre cumpla $0 \le r < 2q$. El rigor algebraico se mantiene mediante el uso de máscaras de bits condicionales (\textit{branchless}) que actúan como un operador de normalización canónica. Al evitar la promoción de tipos a 32 bits, se mantiene la localidad de datos sin violar la propiedad distributiva de la reducción modular sobre la suma vectorial.
+
+\paragraph{Demostración de Cota:} 
+Para cualquier dividendo $a < q^2$, el error en la estimación del cociente $\hat{k}$ por Barrett vectorial está acotado por:
+\[ e = \lfloor a/q \rfloor - \lfloor (a \cdot \mu) / 2^k \rfloor \in \{0, 1\} \]
+Esto garantiza que la corrección $r = r - q \cdot \mathbb{I}(r \ge q)$ sea suficiente para retornar al representante canónico en un solo paso de ejecución.
+
+\subsection{Estabilidad Lineal en Transformadas de Winograd 2-D}
+\label{apendice:winograd}
+Esta demostración fundamenta la optimización descrita en la Sección \ref{sec:winograd}.
+
+\textbf{Justificación de Rigor Algebraico:}
+El acelerador Winograd 2-D utiliza una arquitectura de "Emulación VLSI" donde todas las transformadas matriciales $G, B, A$ son pre-escaladas por una constante $L$ para eliminar denominadores racionales. Algebraicamente, esto transforma el cálculo en una secuencia de homomorfismos sobre $\mathbb{Z}$. La linealidad se preserva ya que el framework opera bajo el principio de "Lazy Reduction", permitiendo que los valores intermedios crezcan hasta la profundidad del acumulador (32 bits), aplicando la congruencia $\pmod q$ únicamente en las fronteras de los Processing Elements (PE). Esto garantiza que la distribución de salida sea idéntica a la convolución de Schoolbook, manteniendo la invarianza de la norma del vector de error.
+
+\paragraph{Demostración de Cota:} 
+Sea $V_{int}$ un valor intermedio en la red de Winograd. El diseño garantiza:
+\[ V_{int} < \max(\text{coeffs}) \cdot \|G\|_\infty \cdot \|B\|_\infty < 2^{31} \]
+Asegurando que no existe pérdida de acarreo (\textit{overflow}) en registros de 32 bits antes de la reducción modular final.

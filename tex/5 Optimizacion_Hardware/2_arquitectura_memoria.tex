@@ -1,0 +1,37 @@
+\subsection{Fase 1: Arquitectura de Memoria y Gestión de Caché}
+
+La capacidad de procesamiento masivo de las unidades AVX2, capaces de despachar 16 operaciones simultáneas por ciclo de reloj, introduce un desafío crítico de infraestructura: el fenómeno conocido como el \textbf{Muro de Memoria (Memory Wall)}. En arquitecturas x86\_64 modernas, la brecha entre la velocidad de ejecución de la ALU y la latencia de acceso a la memoria principal (DRAM) ha crecido exponencialmente. Si el flujo de datos no se gestiona con precisión quirúrgica, el procesador entrará en estados de espera prolongados (\textit{stalls}), anulando cualquier ventaja teórica del paralelismo SIMD. En esta fase, se documentan las estrategias de alineación y pre-carga implementadas en \textit{LatticeMath-x64} para mitigar esta restricción.
+
+\subsubsection{Alineación Estricta a 32 Bytes y Eficiencia del Bus}
+
+La arquitectura AVX2 está optimizada para operar sobre bloques de datos que coinciden con el ancho físico de sus registros (256 bits o 32 bytes). A nivel de microarquitectura, existe una distinción fundamental en el costo de ejecución entre cargas alineadas y desalineadas:
+
+\begin{itemize}
+ \item \textbf{Cargas Desalineadas (\texttt{\_mm256\_loadu\_si256}):} Permiten cargar datos desde cualquier dirección de memoria, pero si el bloque cruza la frontera de una línea de caché (Cache Line, 64 bytes), la CPU debe realizar dos lecturas físicas y una operación de fusión interna, penalizando el rendimiento.
+ \item \textbf{Cargas Alineadas (\texttt{\_mm256\_load\_si256}):} Requieren que la dirección de memoria sea un múltiplo exacto de 32. Estas instrucciones se despachan directamente desde el bus de datos a los registros YMM en un solo ciclo, garantizando el \textit{throughput} máximo.
+\end{itemize}
+
+En el framework \textit{LatticeMath-x64}, la gestión de la \textbf{Arena Global} (\textit{Global Scratchpad Arena}) es la encargada de garantizar este cumplimiento matemático. La función central de la API, \texttt{poly\_get\_workspace}, implementa un mecanismo de alineación forzada:
+
+\begin{equation}
+ \text{Ptr}_{\text{aligned}} = (\text{Ptr}_{\text{raw}} + 31) \ \& \ \sim 31
+\end{equation}
+
+Esta operación de aritmética de punteros asegura que cada estructura polinomial asignada resida en una frontera de 32 bytes. Este "blindaje" de memoria elimina las colisiones en el bus de datos y previene fallos de protección (\textit{segfaults}) al utilizar instrucciones vectoriales de carga estricta, permitiendo que las operaciones constantes en el carril rápido del hardware.
+
+\subsubsection{Prefetching de Software Predictivo}
+
+Incluso con una alineación perfecta, la latencia de la DRAM (típicamente de $\sim 200$ a 300 ciclos) sigue siendo prohibitiva frente a la latencia de la caché L1 ($\sim 4$ ciclos). Para algoritmos con patrones de acceso no secuenciales, como la mariposa de Cooley-Tukey en la NTT o el mapeo de Good-Thomas en el Monomial CRT, el \textit{hardware prefetcher} de la CPU suele fallar en sus predicciones.
+
+El framework compensa esta limitación mediante el uso de \textbf{Prefetching de Software}. A través de la inyección de directivas intrínsecas \texttt{\_mm\_prefetch}, instruimos explícitamente a la unidad de gestión de memoria (\textit{Load/Store Unit}) para que traslade bloques específicos del polinomio desde la DRAM hacia las cachés L1 o L2 antes de que el pipeline aritmético las requiera:
+
+\begin{lstlisting}[float=!htbp, language=C, caption={Ejemplo conceptual de Prefetching en el framework}]
+// Traer datos a L1 (hint _MM_HINT_T0) mientras se procesa el bloque actual
+_mm_prefetch((const char*)&poly->coeffs[i + STRIDE], _MM_HINT_T0);
+\end{lstlisting}
+
+Esta técnica es vital para mitigar las "burbujas" en el pipeline de ejecución. Al anticipar la necesidad de los coeficientes, el framework oculta la latencia de memoria detrás del tiempo de cómputo, logrando que los registros YMM siempre encuentren sus operandos residentes en la caché de nivel superior.
+
+\subsubsection{Conclusión Transicional}
+
+Con la implementación de una arquitectura de memoria alineada a 32 bytes y un sistema de pre-carga predictiva, hemos despejado las obstrucciones físicas del flujo de datos. El pipeline de ejecución se encuentra finalmente optimizado para recibir e inyectar las rutinas aritméticas vectorizadas que se detallarán en la siguiente sección, donde el paralelismo SIMD alcanzará su máximo potencial operativo.

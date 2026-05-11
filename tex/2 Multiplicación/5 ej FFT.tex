@@ -5,75 +5,75 @@ a(x) = 3x^3 + 2x + 1 \quad \text{y} \quad b(x) = 2x^2 + 5x + 3
 \]
 
 \begin{enumerate}
-    \item \textbf{Paso 1: Configuración NTT}\\
-        Parámetros:
-        \begin{itemize}
-        \item Grado $n=4$
-        \item Módulo $q=17$
-        \item Raíz primitiva $\omega = 2$ (pues $2^4 \equiv -1 \mod 17$)
-        \item Raíz inversa $\omega^{-1} = 9$ (pues $2 \times 9 \equiv 1 \mod 17$)
-        \end{itemize}
-        \newpage
-    \item \textbf{Paso 2: Transformada NTT}\\
-        \newline
-        Aplicamos FFT a ambos polinomios usando mariposas:
-        
-        \begin{algorithm}[H]
-        \caption{Operación Mariposa}
-        \begin{algorithmic}[1]
-        \State $A \leftarrow (a + \omega \cdot b) \mod q$
-        \State $B \leftarrow (a - \omega \cdot b) \mod q$
-        \end{algorithmic}
-        \end{algorithm}
-        
-        Transformación de $a(x)$:
-        \[
-        \begin{aligned}
-        \text{FFT}(a) &= \text{FFT}([1, 2, 0, 3]) \\
-        \text{Nivel 1:} & \begin{cases}
-        [1, 0] \rightarrow [1+2^0 \cdot 0, 1-2^0 \cdot 0] = [1, 1] \\
-        [2, 3] \rightarrow [2+2^0 \cdot 3, 2-2^0 \cdot 3] = [5, 16]
-        \end{cases} \\
-        \text{Nivel 2:} & \begin{cases}
-        [1, 5] \rightarrow [1+2^0 \cdot 5, 1-2^0 \cdot 5] = [6, 13] \\
-        [1,16] \rightarrow [1+2^1 \cdot 16, 1-2^1 \cdot 16] = [16, 16]
-        \end{cases} \\
-        &= [6, 13, 16, 16]
-        \end{aligned}
-        \]
-        
-        Transformación de $b(x)$:
-        \[
-        \text{NTT}(b) = \text{NTT}([3, 5, 2, 0]) = [10, 8, 11, 14]
-        \]
+ \item \textbf{Paso 1: Configuración NTT}\\
+ Parámetros:
+ \begin{itemize}
+ \item Grado $n=4$
+ \item Módulo $q=17$
+ \item Raíz primitiva $\omega = 2$ (pues $2^4 \equiv -1 \mod 17$)
+ \item Raíz inversa $\omega^{-1} = 9$ (pues $2 \times 9 \equiv 1 \mod 17$)
+ \end{itemize}
+ \newpage
+ \item \textbf{Paso 2: Transformada NTT}\\
+ \newline
+ Aplicamos FFT a ambos polinomios usando mariposas:
+ 
+ \begin{algorithm}[H]
+ \caption{Operación Mariposa}
+ \begin{algorithmic}[1]
+ \State $A \leftarrow (a + \omega \cdot b) \mod q$
+ \State $B \leftarrow (a - \omega \cdot b) \mod q$
+ \end{algorithmic}
+ \end{algorithm}
+ 
+ Transformación de $a(x)$:
+ \[
+ \begin{aligned}
+ \text{FFT}(a) &= \text{FFT}([1, 2, 0, 3]) \\
+ \text{Nivel 1:} & \begin{cases}
+ [1, 0] \rightarrow [1+2^0 \cdot 0, 1-2^0 \cdot 0] = [1, 1] \\
+ [2, 3] \rightarrow [2+2^0 \cdot 3, 2-2^0 \cdot 3] = [5, 16]
+ \end{cases} \\
+ \text{Nivel 2:} & \begin{cases}
+ [1, 5] \rightarrow [1+2^0 \cdot 5, 1-2^0 \cdot 5] = [6, 13] \\
+ [1,16] \rightarrow [1+2^1 \cdot 16, 1-2^1 \cdot 16] = [16, 16]
+ \end{cases} \\
+ &= [6, 13, 16, 16]
+ \end{aligned}
+ \]
+ 
+ Transformación de $b(x)$:
+ \[
+ \text{NTT}(b) = \text{NTT}([3, 5, 2, 0]) = [10, 8, 11, 14]
+ \]
 
-    \item \textbf{Paso 3: Multiplicación Punto a Punto}
-        \[
-        \text{NTT}(c) = \text{NTT}(a) \circ \text{NTT}(b) = [6\cdot10, 13\cdot8, 16\cdot11, 16\cdot14] = [9, 2, 6, 4]
-        \]
+ \item \textbf{Paso 3: Multiplicación Punto a Punto}
+ \[
+ \text{NTT}(c) = \text{NTT}(a) \circ \text{NTT}(b) = [6\cdot10, 13\cdot8, 16\cdot11, 16\cdot14] = [9, 2, 6, 4]
+ \]
 
-    \item \textbf{Paso 4: Transformada Inversa (INTT)}\\
-    Usando $\omega^{-1} = 9$:
-    
-        \[
-        \begin{aligned}
-        \text{INTT}([9, 2, 6, 4]) & \\
-        \text{Nivel 1:} & \begin{cases}
-        [9, 6] \rightarrow \frac{1}{2}[(9+6), (9-6)\cdot9] = [8, 14] \\
-        [2, 4] \rightarrow \frac{1}{2}[(2+4), (2-4)\cdot9] = [3, 1]
-        \end{cases} \\
-        \text{Nivel 2:} & \begin{cases}
-        [8, 3] \rightarrow \frac{1}{2}[(8+3), (8-3)\cdot9] = [6, 4] \\
-        [14,1] \rightarrow \frac{1}{2}[(14+1), (14-1)\cdot9] = [8, 15]
-        \end{cases} \\
-        &= [6, 4, 8, 15]
-        \end{aligned}
-        \]
-    
-    Resultado final:
-    \[
-    c(x) = 6x^3 + 4x^2 + 8x + 15
-    \]
+ \item \textbf{Paso 4: Transformada Inversa (INTT)}\\
+ Usando $\omega^{-1} = 9$:
+ 
+ \[
+ \begin{aligned}
+ \text{INTT}([9, 2, 6, 4]) & \\
+ \text{Nivel 1:} & \begin{cases}
+ [9, 6] \rightarrow \frac{1}{2}[(9+6), (9-6)\cdot9] = [8, 14] \\
+ [2, 4] \rightarrow \frac{1}{2}[(2+4), (2-4)\cdot9] = [3, 1]
+ \end{cases} \\
+ \text{Nivel 2:} & \begin{cases}
+ [8, 3] \rightarrow \frac{1}{2}[(8+3), (8-3)\cdot9] = [6, 4] \\
+ [14,1] \rightarrow \frac{1}{2}[(14+1), (14-1)\cdot9] = [8, 15]
+ \end{cases} \\
+ &= [6, 4, 8, 15]
+ \end{aligned}
+ \]
+ 
+ Resultado final:
+ \[
+ c(x) = 6x^3 + 4x^2 + 8x + 15
+ \]
 \end{enumerate}
 
 Verificando con el método clásico de multiplicación, tenemos:

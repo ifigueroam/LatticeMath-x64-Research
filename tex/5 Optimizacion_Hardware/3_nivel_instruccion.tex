@@ -1,0 +1,92 @@
+\subsection{Fase 2: Reducción Modular Vectorizada}
+\label{sec:barrett}
+
+Una vez garantizada la residencia de los datos en las jerarquías superiores de caché y su alineación estricta a fronteras de 32 bytes, el framework procede a la inyección de los kernels aritméticos vectorizados. El objetivo de esta fase es mapear las reducciones escalares de Barrett y Montgomery, analizadas en el Capítulo 4, hacia el dominio SIMD de 256 bits, eliminando cualquier rastro de bifurcación condicional (\textit{branchless design}) y maximizando el paralelismo de las unidades de ejecución de la CPU.
+
+La justificación formal de la invarianza de congruencia y la ausencia de desbordamiento en registros YMM se detalla en el Apéndice \ref{apendice:barrett}.
+
+\subsubsection{El Desafío del Desbordamiento y la Promoción de Registros}
+
+En el diseño de primitivas criptográficas para anillos polinomiales, la multiplicación modular constituye la operación más frecuente. Sin embargo, surge un conflicto crítico a nivel de microarquitectura: al multiplicar dos coeficientes de 16 bits, el producto resultante requiere necesariamente 32 bits de precisión para evitar la pérdida de datos.
+
+En una implementación SIMD ingenua, esto obligaría a promocionar (\textit{cast}) los vectores de 16 bits (\texttt{int16x16}) a vectores de 32 bits (\texttt{int32x8}). Esta promoción duplicaría la demanda de registros YMM y reduciría el \textit{throughput} a la mitad, ya que se necesitarían dos ciclos de ejecución y dos registros físicos para procesar los mismos 16 coeficientes que originalmente cabían en uno. Para mantener la eficiencia de 16 elementos por ciclo, \textit{LatticeMath-x64} evita la promoción de tipos mediante el uso de instrucciones de "Multiplicación de Parte Alta".
+
+\subsubsection{La Solución: Multiplicación de Parte Alta (\texttt{\_mm256\_mulhi\_epu16})}
+
+La arquitectura AVX2 proporciona una instrucción especializada que actúa como la "bala de plata" para la reducción de Barrett: \texttt{vpmulhuw} (mapeada al intrínseco \texttt{\_mm256\_mulhi\_epu16}). Esta instrucción permite multiplicar dos vectores de 16 bits y devolver, de forma atómica, únicamente los 16 bits más significativos de cada producto.
+
+Matemáticamente, esta instrucción emula de forma nativa la operación de desplazamiento a la derecha (\textit{logical right shift}) requerida por la estimación del cociente de Barrett:
+\begin{equation}
+ \text{PartHigh}(a \cdot \mu) \approx \frac{a \cdot \mu}{2^{16}}
+\end{equation}
+Al ejecutar esta operación en un solo paso de hardware, el framework logra calcular el cociente estimado $\hat{k}$ sin expandir el ancho de banda de los registros y sin consumir ciclos adicionales en operaciones de \textit{shuffling} o desempaquetado de datos.
+
+\subsubsection{Implementación en C: Kernel de Barrett Vectorizado}
+
+A continuación, se presenta la implementación del kernel de reducción de Barrett optimizado para AVX2. Este bloque es el núcleo del multiplicador NTT y Toom-Cook en el framework, diseñado para ejecutarse en tiempo constante y sin instrucciones de división.
+
+\begin{lstlisting}[float=!htbp, language=C, caption={Kernel de Reducción de Barrett vectorizado para 16 coeficientes simultáneos}]
+static inline __m256i barrett_reduce_avx2(__m256i a, __m256i v_q, __m256i v_mu) {
+ // v_mu contiene el reciproco pre-calculado: floor(2^16 / q)
+ // v_q contiene el modulo primo replicado (ej. 7681)
+
+ // Paso 1: Estimación del cociente mediante parte alta (shift implícito)
+ __m256i q_hat = _mm256_mulhi_epu16(a, v_mu);
+
+ // Paso 2: Cálculo del residuo tentativo (r = a - q_hat * q)
+ // mullo calcula la parte baja (16 bits), suficiente para el residuo
+ __m256i res_tentative = _mm256_sub_epi16(a, _mm256_mullo_epi16(q_hat, v_q));
+
+ // Paso 3: Corrección condicional branchless (r -= (r >= q) ? q : 0)
+ // Compara r con q; genera máscara de 0xFFFF si r >= q, 0x0000 en caso contrario
+ __m256i mask = _mm256_cmpgt_epi16(res_tentative, _mm256_sub_epi16(v_q, _mm256_set1_epi16(1)));
+ __m256i final_res = _mm256_sub_epi16(res_tentative, _mm256_and_si256(mask, v_q));
+
+ return final_res;
+}
+\end{lstlisting}
+
+\subsubsection{Análisis de Micro-Operaciones y Pipelining}
+
+El análisis de este kernel revela una eficiencia operativa superior a cualquier método escalar. La eliminación total de la instrucción \texttt{idiv}, cuya latencia puede alcanzar los 80 ciclos, se reemplaza por una secuencia de 5 micro-operaciones vectoriales (\texttt{mulhi}, \texttt{mullo}, \texttt{sub}, \texttt{cmp}, \texttt{and}) que presentan una latencia de despacho combinada de apenas ~6 ciclos en arquitecturas \textit{Haswell} y superiores.
+
+Debido a que todas las instrucciones utilizadas son canalizables (\textit{pipelinable}), el procesador puede comenzar a procesar un nuevo vector de 16 coeficientes en cada ciclo de reloj, logrando un estado de saturación del 100\% en los puertos de ejecución. Esta arquitectura no solo acelera el cómputo, sino que garantiza el determinismo temporal necesario para la seguridad criptográfica de alto nivel.
+
+\subsection{Fase 3: Salto Algorítmico para NTT (Vectorización Avanzada)}
+
+La vectorización de la Transformada Teórica de Números (NTT) representa el desafío de ingeniería más complejo en el desarrollo de \textit{LatticeMath-x64}. A diferencia de la reducción de Barrett, que es una operación puramente \textit{element-wise} (donde cada coeficiente se procesa de forma aislada), la mariposa (\textit{butterfly}) de Cooley-Tukey exige la combinación interactiva de coeficientes distantes en memoria: $a[i]$ y $a[i + \text{half}]$ \cite{harvey2014faster}. En el dominio vectorial, esta dependencia espacial impone una reestructuración radical del flujo de datos en el archivo de registros.
+
+\paragraph{El Muro del "Lane-Crossing" en AVX2:}
+La arquitectura AVX2 presenta una limitación física crítica que dicta el diseño del multiplicador: un registro YMM de 256 bits no opera como una unidad monolítica, sino como dos registros XMM de 128 bits pegados lógicamente. Instrucciones de alta velocidad como \texttt{\_mm256\_shuffle\_epi8} están restringidas a operar exclusivamente dentro de su propio carril (\textit{in-lane}). 
+
+Para las fases iniciales de la NTT, donde los coeficientes a combinar residen en carriles opuestos del registro YMM, el framework se ve obligado a utilizar instrucciones de cruce de carriles (\textit{Lane-Crossing}) de mayor latencia, como \seqsplit{\_mm256\_permute4x64\_epi64} o \seqsplit{\_mm256\_permutevar8x32\_epi32}. Estas micro-operaciones consumen ciclos adicionales en la unidad de permutación de la CPU, creando un cuello de botella que solo puede mitigarse mediante un \textit{instruction scheduling} agresivo que oculte estas latencias detrás de las multiplicaciones de Barrett.
+
+\paragraph{Implementación de la Mariposa Vectorial:}
+El siguiente núcleo aritmético ilustra la integración de la aritmética modular vectorizada con la lógica de transformación de Cooley-Tukey, extrayendo el máximo provecho de las unidades de ejecución AVX2.
+
+\begin{lstlisting}[float=!htbp, language=C, caption={Núcleo de la mariposa NTT vectorizada con reducción de Barrett integrada}]
+static inline void ntt_butterfly_avx2(__m256i *v0, __m256i *v1, __m256i v_twiddle, __m256i v_q, __m256i v_mu) {
+ // Paso 1: Carga y multiplicación del factor de giro (v1 * twiddle)
+ // Se utiliza la reducción de Barrett vectorizada definida en la Fase 2
+ __m256i prod = _mm256_mullo_epi16(*v1, v_twiddle);
+ __m256i v1_reduced = barrett_reduce_avx2(prod, v_q, v_mu);
+
+ // Paso 2: Operación de mariposa (Butterfly)
+ // u = v0, v = v1 * twiddle
+ __m256i u = *v0;
+ __m256i v = v1_reduced;
+
+ // Paso 3: Suma y Resta Modular (u + v, u - v)
+ __m256i sum = _mm256_add_epi16(u, v);
+ __m256i diff = _mm256_sub_epi16(_mm256_add_epi16(u, v_q), v); // +q para evitar subflow
+
+ // Paso 4: Normalización branchless para mantener el rango [0, q-1]
+ *v0 = barrett_reduce_avx2(sum, v_q, v_mu);
+ *v1 = barrett_reduce_avx2(diff, v_q, v_mu);
+}
+\end{lstlisting}
+
+\paragraph{Consumo de Registros y Presión sobre L1:}
+La ejecución de esta mariposa vectorial empuja a la CPU hacia el límite de su capacidad física. El cómputo simultáneo de 16 mariposas requiere mantener vivos entre 10 y 12 registros YMM: 2 para los coeficientes de entrada, 1 para los factores de giro, 2 para las constantes de Barrett ($\mu, q$), y hasta 7 registros temporales para las micro-operaciones de permutación y productos intermedios de 32 bits.
+
+Esta saturación extrema del archivo de registros (\textit{Register Pressure}) es el motor que fuerza al compilador a generar instrucciones de \textit{spill} hacia la memoria. Sin la arquitectura de la \textbf{Arena Global} y la alineación a 32 bytes documentadas en la Fase 1, estas descargas accidentales a la caché L1 colapsarían el rendimiento del multiplicador debido a colisiones de líneas de caché. En \textit{LatticeMath-x64}, la orquestación del hardware garantiza que, a pesar de la presión sobre los registros, el flujo de datos permanezca residente en L1, permitiendo que la NTT vectorial alcance el límite teórico de rendimiento del silicio.

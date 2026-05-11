@@ -1,0 +1,23 @@
+\subsection{Fase 4: Perfilado de Memoria y Análisis de Cuellos de Botella}
+
+El análisis de rendimiento realizado en la sección anterior, si bien demuestra una superioridad empírica del framework \textit{LatticeMath-x64}, no explica por sí solo los límites físicos encontrados durante la ejecución. Para comprender por qué algoritmos como la NTT o el multiplicador de Winograd no logran un escalamiento infinito, es imperativo realizar un perfilado de la interacción entre las micro-instrucciones y la jerarquía de memoria del procesador.
+
+\subsubsection{Presión de Registros (Register Pressure) y Fenómeno de Spilling}
+
+En arquitecturas de alto rendimiento, el archivo de registros constituye el nivel más rápido de la jerarquía de almacenamiento. Sin embargo, en el contexto de la criptografía de reticulados vectorizada, este recurso es extremadamente escaso. Las operaciones complejas de este framework, específicamente la mariposa de Cooley-Tukey en la NTT y las transformaciones matriciales de Winograd, generan lo que se conoce formalmente como \textbf{Register Pressure}.
+
+Este fenómeno ocurre cuando el número de variables concurrentes (estados intermedios de las multiplicaciones de Barrett, factores de giro y punteros de la arena) excede la capacidad física de los 16 registros YMM disponibles en el set de instrucciones AVX2. Ante esta saturación, el compilador se ve forzado a ejecutar rutinas de \textbf{\textit{Register Spilling}}, volcando el contenido de los registros hacia la memoria para liberar espacio de cálculo. Este movimiento de datos, aunque automatizado por el hardware, introduce instrucciones adicionales de carga (\texttt{load}) y almacenamiento (\texttt{store}) que consumen ciclos de ejecución no aritméticos.
+
+\subsubsection{Eficiencia de la Caché y Validación de la Global Arena}
+
+El impacto negativo del \textit{register spilling} analizado anteriormente podría ser catastrófico si no fuera por las decisiones arquitectónicas documentadas en el Capítulo 5. El perfilado de memoria revela que la implementación de la \textbf{Global Arena} con alineación estricta a 32 bytes es el factor determinante para mantener la eficiencia del framework.
+
+Debido a que todos los polinomios residen en direcciones de memoria que son múltiplos exactos de las líneas de caché (Cache Line, 64 bytes), los volcados de registros (spills) se mantienen confinados dentro de la \textbf{Caché L1}. Esta jerarquía de memoria presenta una latencia de apenas $\sim 4$ ciclos de reloj, lo que permite que la CPU recupere los datos temporales casi instantáneamente. Este diseño evita que el framework colapse contra el "Muro de Memoria" (\textit{Memory Wall}), fenómeno que ocurriría si la CPU tuviera que buscar datos desalineados en la DRAM principal, cuya latencia es órdenes de magnitud superior ($\sim 200$ ciclos). En esencia, la arquitectura de memoria del framework actúa como una extensión lógica del archivo de registros, mitigando la escasez física del silicio.
+
+\subsubsection{Identificación del Cuello de Botella Residual}
+
+Tras eliminar las ineficiencias de la aritmética modular (mediante Barrett/Montgomery SIMD) y la latencia de memoria (mediante la Global Arena y el Prefetching), el perfilado final permite identificar el cuello de botella físico residual del sistema. 
+
+Nuestras pruebas indican que, asumiendo una saturación teórica de las unidades ALU y una residencia total en L1, el límite de rendimiento actual de \textit{LatticeMath-x64} reside en las \textbf{instrucciones de permutación y cruce de carriles (\textit{Lane-Crossing Shuffles})}. Instrucciones como \texttt{\_mm256\_permute4x64\_epi64}, esenciales para reorganizar los datos durante las primeras etapas de la NTT, presentan latencias microarquitectónicas intrínsecas en los puertos de ejecución del procesador. 
+
+A diferencia de la aritmética modular, que puede ser optimizada algorítmicamente, estos retardos son una propiedad física de la topología de la CPU. Por lo tanto, el framework ha alcanzado el punto de optimización máxima para la arquitectura x86\_64 contemporánea, donde el rendimiento ya no está limitado por el software, sino por el tiempo requerido para el movimiento físico de electrones entre los carriles del archivo de registros vectoriales.
